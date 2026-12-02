@@ -47,6 +47,7 @@
 <div class="authline">
 <button id="google-signin" type="button">Continue with Google</button>
 <button id="signout" type="button" hidden>Sign out</button>
+<button id="download-book" type="button" hidden>Download purchased eBook</button>
 <span id="auth-state" class="userline">Not signed in</span>
 </div>
 <p id="auth-message" class="fine" role="status" aria-live="polite"></p>
@@ -70,6 +71,7 @@ const supabase = createClient(
 );
 const signIn = document.getElementById('google-signin');
 const signOut = document.getElementById('signout');
+const downloadBook = document.getElementById('download-book');
 const state = document.getElementById('auth-state');
 const message = document.getElementById('auth-message');
 signIn.addEventListener('click', async () => {
@@ -84,17 +86,35 @@ signOut.addEventListener('click', async () => {
   const { error } = await supabase.auth.signOut();
   message.textContent = error ? error.message : '';
 });
+downloadBook.addEventListener('click', async () => {
+  downloadBook.disabled = true;
+  message.textContent = 'Checking your purchase…';
+  const { data, error } = await supabase.functions.invoke('ebook-download', { method: 'POST' });
+  downloadBook.disabled = false;
+  if (error) {
+    message.textContent = error.message || 'Unable to check your purchase.';
+    return;
+  }
+  if (!data?.download_url) {
+    message.textContent = data?.error || 'No download is available for this account.';
+    return;
+  }
+  message.textContent = 'Your download link is ready. It expires in 60 seconds.';
+  window.location.assign(data.download_url);
+});
 supabase.auth.onAuthStateChange((_event, session) => {
   const user = session?.user;
   state.textContent = user ? 'Signed in: ' + (user.email || 'Google account') : 'Not signed in';
   signIn.hidden = !!user;
   signOut.hidden = !user;
+  downloadBook.hidden = !user;
 });
 const { data: { session } } = await supabase.auth.getSession();
 if (session?.user) {
   state.textContent = 'Signed in: ' + (session.user.email || 'Google account');
   signIn.hidden = true;
   signOut.hidden = false;
+  downloadBook.hidden = false;
 }
 </script>
 </body>
