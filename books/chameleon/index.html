@@ -47,6 +47,8 @@
 <div class="authline">
 <button id="google-signin" type="button">Continue with Google</button>
 <button id="signout" type="button" hidden>Sign out</button>
+<button id="buy-ugx" type="button" hidden>Buy — UGX 15,000</button>
+<button id="buy-usd" type="button" hidden>Buy — USD 7</button>
 <button id="download-book" type="button" hidden>Download purchased eBook</button>
 <span id="auth-state" class="userline">Not signed in</span>
 </div>
@@ -71,6 +73,8 @@ const supabase = createClient(
 );
 const signIn = document.getElementById('google-signin');
 const signOut = document.getElementById('signout');
+const buyUgx = document.getElementById('buy-ugx');
+const buyUsd = document.getElementById('buy-usd');
 const downloadBook = document.getElementById('download-book');
 const state = document.getElementById('auth-state');
 const message = document.getElementById('auth-message');
@@ -86,6 +90,22 @@ signOut.addEventListener('click', async () => {
   const { error } = await supabase.auth.signOut();
   message.textContent = error ? error.message : '';
 });
+async function startCheckout(currency, button) {
+  button.disabled = true;
+  message.textContent = 'Preparing secure Flutterwave checkout…';
+  const { data, error } = await supabase.functions.invoke('flutterwave-checkout', {
+    body: { currency }
+  });
+  button.disabled = false;
+  if (error || !data?.checkout_url) {
+    message.textContent = data?.error || error?.message || 'Checkout is not available yet.';
+    return;
+  }
+  message.textContent = 'Opening Flutterwave secure checkout…';
+  window.location.assign(data.checkout_url);
+}
+buyUgx.addEventListener('click', () => startCheckout('UGX', buyUgx));
+buyUsd.addEventListener('click', () => startCheckout('USD', buyUsd));
 downloadBook.addEventListener('click', async () => {
   downloadBook.disabled = true;
   message.textContent = 'Checking your purchase…';
@@ -108,6 +128,8 @@ supabase.auth.onAuthStateChange((_event, session) => {
   signIn.hidden = !!user;
   signOut.hidden = !user;
   downloadBook.hidden = !user;
+  buyUgx.hidden = !user;
+  buyUsd.hidden = !user;
 });
 const { data: { session } } = await supabase.auth.getSession();
 if (session?.user) {
@@ -115,6 +137,8 @@ if (session?.user) {
   signIn.hidden = true;
   signOut.hidden = false;
   downloadBook.hidden = false;
+  buyUgx.hidden = false;
+  buyUsd.hidden = false;
 }
 </script>
 </body>
