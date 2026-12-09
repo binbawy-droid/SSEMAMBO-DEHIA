@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://binbawy-order-hub.vercel.app/sitemap.xml

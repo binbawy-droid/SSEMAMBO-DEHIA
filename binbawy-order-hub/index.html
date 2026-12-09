@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binbawy Tech | Ssemambo Dehia — Order &amp; Social Hub</title>
+  <meta name="description" content="Ssemambo Dehia (Binbawy Tech, Kampala) builds fast Vercel &amp; Shopify websites, AI automations, and high-retention short-form video systems for businesses." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .tab-active { background-color: #0f172a; color: #ffffff; }
+    .tab-inactive { background-color: #f1f5f9; color: #475569; }
+    .tab-inactive:hover { background-color: #e2e8f0; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg"></div>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+      <a href="#top" class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold text-white">BT</div>
+        <div>
+          <div class="text-sm font-bold tracking-tight text-slate-900">Binbawy Tech</div>
+          <div class="text-xs text-slate-500">Ssemambo Dehia &bull; Kampala, UG</div>
+        </div>
+      </a>
+      <nav class="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
+        <a href="#offers" class="hover:text-slate-900">Offers</a>
+        <a href="#order" class="hover:text-slate-900">Place Order</a>
+        <a href="#socials" class="hover:text-slate-900">Social Hub</a>
+        <a href="#orders-desk" class="hover:text-slate-900">Orders Desk</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button id="open-settings-btn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+          <i data-lucide="sliders-horizontal" class="h-3.5 w-3.5"></i>
+          <span>Edit Links</span>
+        </button>
+        <a href="#order" class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700">
+          <span>Start Order</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+    <!-- Hero -->
+    <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+      <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-7">
+          <span class="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+            <span class="h-2 w-2 rounded-full bg-blue-600"></span>
+            Kampala &amp; Global Remote &bull; Fast Turnaround
+          </span>
+          <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            Websites, AI Workflows &amp; Short-Form Content That Bring Customers
+          </h1>
+          <p class="mt-3 text-base leading-relaxed text-slate-600">
+            Built by <strong>Ssemambo Dehia</strong>. Choose a fixed-scope package below, submit your project brief in 60 seconds, and connect across every Binbawy Tech channel from one place.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="#order" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700">
+              <i data-lucide="shopping-bag" class="h-4 w-4"></i>
+              <span>Place an Order</span>
+            </a>
+            <a href="#socials" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              <i data-lucide="share-2" class="h-4 w-4"></i>
+              <span>Connect on Socials</span>
+            </a>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 lg:col-span-5">
+          <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+            <div class="text-xs font-medium text-slate-500">Web Stack</div>
+            <div class="mt-1 text-sm font-semibold text-slate-900">Vercel &amp; Shopify</div>
+            <div class="mt-1 text-xs text-slate-500">Mobile-first, fast, SEO-ready</div>
+          </div>
+          <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+            <div class="text-xs font-medium text-slate-500">AI &amp; Content</div>
+            <div class="mt-1 text-sm font-semibold text-slate-900">Claude, GPT, Gemini</div>
+            <div class="mt-1 text-xs text-slate-500">Hooks, scripts &amp; Canva</div>
+          </div>
+          <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+            <div class="text-xs font-medium text-slate-500">Local Payments</div>
+            <div class="mt-1 text-sm font-semibold text-slate-900">MTN MoMo &amp; Airtel</div>
+            <div class="mt-1 text-xs text-slate-500">Plus Eversend &amp; Payoneer</div>
+          </div>
+          <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+            <div class="text-xs font-medium text-slate-500">Delivery</div>
+            <div class="mt-1 text-sm font-semibold text-slate-900">48h – 7 Days</div>
+            <div class="mt-1 text-xs text-slate-500">Written scope &amp; milestones</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Offers Section -->
+    <section id="offers" class="mt-12">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight text-slate-900">Select a Service Package</h2>
+          <p class="mt-1 text-sm text-slate-600">Click any package to pre-fill the order form below.</p>
+        </div>
+      </div>
+      <div id="offers-grid" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
+    </section>
+
+    <!-- Order Intake + Live Summary -->
+    <section id="order" class="mt-12 grid gap-6 lg:grid-cols-12">
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-7">
+        <h2 class="text-xl font-bold text-slate-900">Place a Project Order</h2>
+        <p class="mt-1 text-sm text-slate-600">Every submission logs to your Orders Desk and generates a ready-to-send WhatsApp or email brief.</p>
+
+        <form id="order-form" class="mt-6 space-y-4">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="client-name" class="block text-xs font-semibold uppercase tracking-wide text-slate-600">Your Name</label>
+              <input id="client-name" type="text" required placeholder="e.g. Sarah Namukasa" class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="business-name" class="block text-xs font-semibold uppercase tracking-wide text-slate-600">Business / Brand</label>
+              <input id="business-name" type="text" required placeholder="e.g. Kololo Dental Care" class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="client-contact" class="block text-xs font-semibold uppercase tracking-wide text-slate-600">WhatsApp or Email</label>
+              <input id="client-contact" type="text" required placeholder="+256 7XX XXX XXX or email" class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="payment-method" class="block text-xs font-semibold uppercase tracking-wide text-slate-600">Preferred Payment</label>
+              <select id="payment-method" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none">
+                <option value="MTN MoMo">MTN MoMo</option>
+                <option value="Airtel Money">Airtel Money</option>
+                <option value="Eversend / USD Card">Eversend / USD Card</option>
+                <option value="Payoneer">Payoneer</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="service-select" class="block text-xs font-semibold uppercase tracking-wide text-slate-600">Service Package</label>
+            <select id="service-select" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none"></select>
+          </div>
+
+          <div>
+            <label for="project-notes" class="block text-xs font-semibold uppercase tracking-wide text-slate-600">Project Goal &amp; Links</label>
+            <textarea id="project-notes" rows="3" required placeholder="Share what you want built, your current website/social link, and your target launch date..." class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700">
+              <i data-lucide="check-circle-2" class="h-4 w-4"></i>
+              <span>Submit Order to Desk</span>
+            </button>
+            <button id="copy-brief-btn" type="button" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50">
+              <i data-lucide="copy" class="h-4 w-4"></i>
+              <span>Copy Order Brief</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Order Summary & Direct Channels -->
+      <div class="flex flex-col justify-between rounded-3xl border border-slate-200 bg-slate-900 p-6 text-white shadow-sm sm:p-8 lg:col-span-5">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-blue-300">Live Package Summary</div>
+          <h3 id="summary-title" class="mt-2 text-xl font-bold">Business Website + Automation</h3>
+          <div id="summary-price" class="mt-1 text-2xl font-bold text-blue-400">$175 USD</div>
+          <p id="summary-desc" class="mt-3 text-sm leading-relaxed text-slate-300"></p>
+          <ul id="summary-features" class="mt-4 space-y-2 text-sm text-slate-200"></ul>
+        </div>
+        <div class="mt-6 border-t border-slate-800 pt-5">
+          <div class="text-xs font-medium text-slate-400">Need an immediate response?</div>
+          <div class="mt-3 flex flex-wrap gap-2.5">
+            <a id="direct-email-link" href="mailto:binbawy@gmail.com" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-slate-900 hover:bg-slate-100">
+              <i data-lucide="mail" class="h-3.5 w-3.5"></i>
+              <span>Email Brief</span>
+            </a>
+            <button id="send-whatsapp-btn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-600">
+              <i data-lucide="message-circle" class="h-3.5 w-3.5"></i>
+              <span>Send via WhatsApp</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Social Hub -->
+    <section id="socials" class="mt-12 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Binbawy Tech Social &amp; Code Hub</h2>
+          <p class="mt-1 text-sm text-slate-600">Connected accounts driving traffic into this order workflow. Click <strong>Edit Links</strong> above to customize URLs before deploying.</p>
+        </div>
+      </div>
+      <div id="social-grid" class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- Orders Desk (Workflow Tracker) -->
+    <section id="orders-desk" class="mt-12 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Customer Orders Desk</h2>
+          <p class="mt-1 text-sm text-slate-600">Track incoming client orders and export CSV directly into your Google Sheets tracker. <span id="sheet-sync-badge" class="ml-1 inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">Sheet Sync: Local Only</span></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex gap-1 rounded-xl bg-slate-100 p-1 text-xs font-medium">
+            <button data-filter="All" class="filter-btn tab-active rounded-lg px-3 py-1.5">All</button>
+            <button data-filter="New" class="filter-btn tab-inactive rounded-lg px-3 py-1.5">New</button>
+            <button data-filter="In Progress" class="filter-btn tab-inactive rounded-lg px-3 py-1.5">In Progress</button>
+            <button data-filter="Delivered" class="filter-btn tab-inactive rounded-lg px-3 py-1.5">Delivered</button>
+          </div>
+          <button id="export-csv-btn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            <i data-lucide="download" class="h-3.5 w-3.5"></i>
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-5 grid gap-3 sm:grid-cols-3">
+        <div class="rounded-2xl bg-slate-50 p-4">
+          <div class="text-xs font-medium text-slate-500">Total Orders</div>
+          <div id="kpi-count" class="mt-1 text-2xl font-bold text-slate-900">0</div>
+        </div>
+        <div class="rounded-2xl bg-slate-50 p-4">
+          <div class="text-xs font-medium text-slate-500">Pipeline Value</div>
+          <div id="kpi-value" class="mt-1 text-2xl font-bold text-blue-600">$0</div>
+        </div>
+        <div class="rounded-2xl bg-slate-50 p-4">
+          <div class="text-xs font-medium text-slate-500">Delivered</div>
+          <div id="kpi-delivered" class="mt-1 text-2xl font-bold text-emerald-600">0</div>
+        </div>
+      </div>
+
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full min-w-[640px] text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+              <th class="pb-3 pr-4">Client / Business</th>
+              <th class="pb-3 pr-4">Package</th>
+              <th class="pb-3 pr-4">Contact &amp; Payment</th>
+              <th class="pb-3 pr-4">Value</th>
+              <th class="pb-3 pr-4">Status</th>
+              <th class="pb-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
+    &copy; 2026 Binbawy Tech &mdash; Ssemambo Dehia, Kampala, Uganda
+  </footer>
+
+  <!-- Edit Social & WhatsApp Links Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Customize Social &amp; WhatsApp Links</h3>
+        <button id="close-settings-btn" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <form id="settings-form" class="mt-4 space-y-3">
+        <div>
+          <label for="cfg-webhook" class="block text-xs font-semibold text-slate-600">Google Apps Script Web App URL (auto-logs orders to Google Sheet)</label>
+          <input id="cfg-webhook" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="cfg-whatsapp" class="block text-xs font-semibold text-slate-600">Your WhatsApp Number (international format, digits only)</label>
+          <input id="cfg-whatsapp" type="text" placeholder="256700000000" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="cfg-youtube" class="block text-xs font-semibold text-slate-600">YouTube URL</label>
+          <input id="cfg-youtube" type="url" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="cfg-github" class="block text-xs font-semibold text-slate-600">GitHub URL</label>
+          <input id="cfg-github" type="url" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="cfg-linkedin" class="block text-xs font-semibold text-slate-600">LinkedIn URL</label>
+          <input id="cfg-linkedin" type="url" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="cfg-tiktok" class="block text-xs font-semibold text-slate-600">TikTok URL</label>
+          <input id="cfg-tiktok" type="url" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="cfg-instagram" class="block text-xs font-semibold text-slate-600">Instagram URL</label>
+          <input id="cfg-instagram" type="url" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+          <button id="cancel-settings-btn" type="button" class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">Save Links</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const OFFERS = [
+      {
+        id: 'starter-web',
+        name: 'Starter Business Website',
+        price: 100,
+        timeline: '5–7 days',
+        badge: 'Local Popular',
+        desc: 'Fast 1–3 page mobile-first website deployed on Vercel with WhatsApp inquiry button and Google Maps.',
+        features: ['Responsive mobile design', 'Direct WhatsApp order button', 'Google Search Console setup']
+      },
+      {
+        id: 'biz-auto',
+        name: 'Business Website + Automation',
+        price: 175,
+        timeline: '7 days',
+        badge: 'Best Value',
+        desc: 'Full multi-page or Shopify storefront with automated Google Sheets lead capture and Canva brand assets.',
+        features: ['Multi-page or Shopify setup', 'Automated Sheet/Email alerts', 'Custom Canva visuals']
+      },
+      {
+        id: 'ugc-pack',
+        name: '3-Video Short-Form Pack',
+        price: 75,
+        timeline: '48 hours',
+        badge: 'Fast Test',
+        desc: '3 retention-edited vertical clips with rewritten 3-second opening hooks, dynamic captions, and social copy.',
+        features: ['3 vertical Reels/Shorts', 'Rewritten 3-sec hooks', 'LinkedIn/X companion copy']
+      },
+      {
+        id: 'growth-retainer',
+        name: 'Monthly B2B Growth Retainer',
+        price: 400,
+        timeline: 'Monthly',
+        badge: 'Recurring',
+        desc: '12–20 short-form clips per month, A/B hook testing, thumbnail briefs, and weekly analytics review.',
+        features: ['12–20 edited clips/month', 'A/B hook variations', 'Weekly growth audit']
+      }
+    ];
+
+    const DEFAULT_LINKS = {
+      webhookUrl: '',
+      whatsapp: '256700000000',
+      youtube: 'https://www.youtube.com/@ugccreatorstudioug',
+      github: 'https://github.com/binbawy-droid',
+      linkedin: 'https://www.linkedin.com',
+      tiktok: 'https://www.tiktok.com',
+      instagram: 'https://www.instagram.com'
+    };
+
+    const SAMPLE_ORDERS = [
+      {
+        id: 'ord-1',
+        clientName: 'Sample Prospect',
+        businessName: 'Emirates Grills (Demo)',
+        contact: '+256 757 783203',
+        payment: 'MTN MoMo',
+        offerId: 'biz-auto',
+        offerName: 'Business Website + Automation',
+        value: 175,
+        notes: 'Mobile menu + WhatsApp table booking demo',
+        status: 'New'
+      }
+    ];
+
+    let state = {
+      selectedOfferId: 'biz-auto',
+      filter: 'All',
+      links: { ...DEFAULT_LINKS },
+      orders: [...SAMPLE_ORDERS]
+    };
+
+    try {
+      const savedLinks = localStorage.getItem('binbawy_links');
+      const savedOrders = localStorage.getItem('binbawy_orders');
+      if (savedLinks) state.links = { ...DEFAULT_LINKS, ...JSON.parse(savedLinks) };
+      if (savedOrders) state.orders = JSON.parse(savedOrders);
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem('binbawy_links', JSON.stringify(state.links));
+        localStorage.setItem('binbawy_orders', JSON.stringify(state.orders));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function renderOffers() {
+      const grid = document.getElementById('offers-grid');
+      const select = document.getElementById('service-select');
+      grid.innerHTML = OFFERS.map((o) => {
+        const active = o.id === state.selectedOfferId;
+        return `
+          <button type="button" data-offer="${o.id}" class="offer-card flex flex-col justify-between rounded-2xl border p-5 text-left transition ${active ? 'border-blue-600 bg-blue-50/50 ring-2 ring-blue-600/20' : 'border-slate-200 bg-white hover:border-slate-300'}">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">${o.badge}</span>
+                <span class="text-xs font-medium text-slate-500">${o.timeline}</span>
+              </div>
+              <h3 class="mt-3 text-base font-bold text-slate-900">${o.name}</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-600">${o.desc}</p>
+            </div>
+            <div class="mt-4 flex items-baseline justify-between border-t border-slate-100 pt-3">
+              <span class="text-lg font-bold text-slate-900">$${o.price}</span>
+              <span class="text-xs font-semibold text-blue-600">${active ? 'Selected' : 'Select'}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      select.innerHTML = OFFERS.map((o) => `<option value="${o.id}" ${o.id === state.selectedOfferId ? 'selected' : ''}>${o.name} ($${o.price} USD)</option>`).join('');
+
+      document.querySelectorAll('.offer-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedOfferId = btn.dataset.offer;
+          renderOffers();
+          renderSummary();
+        });
+      });
+    }
+
+    function renderSummary() {
+      const offer = OFFERS.find((o) => o.id === state.selectedOfferId) || OFFERS[0];
+      document.getElementById('summary-title').textContent = offer.name;
+      document.getElementById('summary-price').textContent = `$${offer.price} USD`;
+      document.getElementById('summary-desc').textContent = offer.desc;
+      document.getElementById('summary-features').innerHTML = offer.features.map((f) => `<li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-blue-400"></span><span>${f}</span></li>`).join('');
+    }
+
+    function renderSocials() {
+      const items = [
+        { name: 'YouTube Studio', handle: '@ugccreatorstudioug', url: state.links.youtube, icon: 'youtube', color: 'text-red-600 bg-red-50' },
+        { name: 'GitHub', handle: 'binbawy-droid', url: state.links.github, icon: 'github', color: 'text-slate-900 bg-slate-100' },
+        { name: 'LinkedIn', handle: 'Ssemambo Dehia', url: state.links.linkedin, icon: 'linkedin', color: 'text-blue-700 bg-blue-50' },
+        { name: 'TikTok', handle: 'Short-Form Funnel', url: state.links.tiktok, icon: 'clapperboard', color: 'text-slate-900 bg-slate-100' },
+        { name: 'Instagram', handle: 'Reels & Brand', url: state.links.instagram, icon: 'instagram', color: 'text-pink-600 bg-pink-50' },
+        { name: 'Direct Email', handle: 'binbawy@gmail.com', url: 'mailto:binbawy@gmail.com', icon: 'mail', color: 'text-emerald-700 bg-emerald-50' }
+      ];
+      document.getElementById('social-grid').innerHTML = items.map((s) => `
+        <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-2xl border border-slate-200 p-4 transition hover:border-blue-300 hover:bg-slate-50">
+          <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl ${s.color}">
+              <i data-lucide="${s.icon}" class="h-5 w-5"></i>
+            </div>
+            <div>
+              <div class="text-sm font-semibold text-slate-900">${s.name}</div>
+              <div class="text-xs text-slate-500">${s.handle}</div>
+            </div>
+          </div>
+          <i data-lucide="arrow-up-right" class="h-4 w-4 text-slate-400"></i>
+        </a>
+      `).join('');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderOrders() {
+      const filtered = state.filter === 'All' ? state.orders : state.orders.filter((o) => o.status === state.filter);
+      const totalVal = state.orders.reduce((sum, o) => sum + Number(o.value || 0), 0);
+      const deliveredCount = state.orders.filter((o) => o.status === 'Delivered').length;
+
+      document.getElementById('kpi-count').textContent = state.orders.length;
+      document.getElementById('kpi-value').textContent = `$${totalVal.toLocaleString()}`;
+      document.getElementById('kpi-delivered').textContent = deliveredCount;
+      const syncBadge = document.getElementById('sheet-sync-badge');
+      if (syncBadge) {
+        const connected = Boolean(state.links.webhookUrl && state.links.webhookUrl.startsWith('https://'));
+        syncBadge.textContent = connected ? 'Sheet Sync: Connected' : 'Sheet Sync: Local Only';
+        syncBadge.className = connected
+          ? 'ml-1 inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700'
+          : 'ml-1 inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600';
+      }
+
+      const tbody = document.getElementById('orders-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-sm text-slate-500">No orders in "${state.filter}" yet. Submit the form above to log one.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((o) => `
+        <tr>
+          <td class="py-3.5 pr-4">
+            <div class="font-semibold text-slate-900">${o.businessName}</div>
+            <div class="text-xs text-slate-500">${o.clientName}</div>
+          </td>
+          <td class="py-3.5 pr-4">
+            <div class="font-medium text-slate-800">${o.offerName}</div>
+            <div class="max-w-xs truncate text-xs text-slate-500">${o.notes}</div>
+          </td>
+          <td class="py-3.5 pr-4">
+            <div class="text-slate-800">${o.contact}</div>
+            <div class="text-xs text-slate-500">${o.payment}</div>
+          </td>
+          <td class="py-3.5 pr-4 font-semibold text-slate-900">$${o.value}</td>
+          <td class="py-3.5 pr-4">
+            <select data-status-id="${o.id}" class="status-select rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700">
+              <option value="New" ${o.status === 'New' ? 'selected' : ''}>New</option>
+              <option value="In Progress" ${o.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+              <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+            </select>
+          </td>
+          <td class="py-3.5 text-right">
+            <button data-delete-id="${o.id}" type="button" class="delete-btn rounded-lg px-2.5 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50">Remove</button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('.status-select').forEach((sel) => {
+        sel.addEventListener('change', (e) => {
+          const item = state.orders.find((o) => o.id === e.target.dataset.statusId);
+          if (item) {
+            item.status = e.target.value;
+            saveState();
+            renderOrders();
+            showToast(`Order updated to ${item.status}`);
+          }
+        });
+      });
+
+      document.querySelectorAll('.delete-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          state.orders = state.orders.filter((o) => o.id !== e.target.dataset.deleteId);
+          saveState();
+          renderOrders();
+          showToast('Order removed');
+        });
+      });
+    }
+
+    function buildBriefText() {
+      const offer = OFFERS.find((o) => o.id === state.selectedOfferId) || OFFERS[0];
+      const name = document.getElementById('client-name').value.trim() || '[Client Name]';
+      const biz = document.getElementById('business-name').value.trim() || '[Business Name]';
+      const contact = document.getElementById('client-contact').value.trim() || '[Contact]';
+      const payment = document.getElementById('payment-method').value;
+      const notes = document.getElementById('project-notes').value.trim() || '[Project Notes]';
+      return `BINBAWY TECH ORDER BRIEF\nClient: ${name} (${biz})\nPackage: ${offer.name} ($${offer.price} USD)\nContact: ${contact}\nPayment: ${payment}\nNotes: ${notes}`;
+    }
+
+    document.getElementById('service-select').addEventListener('change', (e) => {
+      state.selectedOfferId = e.target.value;
+      renderOffers();
+      renderSummary();
+    });
+
+    document.getElementById('order-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const offer = OFFERS.find((o) => o.id === state.selectedOfferId) || OFFERS[0];
+      const newOrder = {
+        id: 'ord-' + Date.now(),
+        clientName: document.getElementById('client-name').value.trim(),
+        businessName: document.getElementById('business-name').value.trim(),
+        contact: document.getElementById('client-contact').value.trim(),
+        payment: document.getElementById('payment-method').value,
+        offerId: offer.id,
+        offerName: offer.name,
+        value: offer.price,
+        notes: document.getElementById('project-notes').value.trim(),
+        status: 'New'
+      };
+      state.orders.unshift(newOrder);
+      saveState();
+      renderOrders();
+      e.target.reset();
+      document.getElementById('service-select').value = state.selectedOfferId;
+      if (state.links.webhookUrl && state.links.webhookUrl.startsWith('https://')) {
+        try {
+          fetch(state.links.webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify(newOrder)
+          }).then(() => {
+            showToast('Order logged & sent to Google Sheet!');
+          }).catch(() => {
+            showToast('Order saved locally (Sheet webhook unreachable).');
+          });
+        } catch (err) {
+          showToast('Order saved locally (Sheet webhook error).');
+        }
+      } else {
+        showToast('Order logged to Customer Orders Desk!');
+      }
+    });
+
+    document.getElementById('copy-brief-btn').addEventListener('click', () => {
+      const text = buildBriefText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Order brief copied!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Order brief copied!'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('send-whatsapp-btn').addEventListener('click', () => {
+      const num = (state.links.whatsapp || '').replace(/\D/g, '') || '256700000000';
+      const msg = encodeURIComponent(buildBriefText());
+      window.open(`https://wa.me/${num}?text=${msg}`, '_blank', 'noopener,noreferrer');
+    });
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          b.className = `filter-btn rounded-lg px-3 py-1.5 ${b.dataset.filter === state.filter ? 'tab-active' : 'tab-inactive'}`;
+        });
+        renderOrders();
+      });
+    });
+
+    document.getElementById('export-csv-btn').addEventListener('click', () => {
+      const headers = ['Business name', 'Client name', 'Contact', 'Payment', 'Offer proposed', 'Estimated deal value (USD)', 'Stage', 'Notes'];
+      const rows = state.orders.map((o) => [o.businessName, o.clientName, o.contact, o.payment, o.offerName, o.value, o.status, o.notes].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'binbawy_tech_orders.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV exported for Google Sheets!');
+    });
+
+    const modal = document.getElementById('settings-modal');
+    function openSettings() {
+      document.getElementById('cfg-webhook').value = state.links.webhookUrl || '';
+      document.getElementById('cfg-whatsapp').value = state.links.whatsapp;
+      document.getElementById('cfg-youtube').value = state.links.youtube;
+      document.getElementById('cfg-github').value = state.links.github;
+      document.getElementById('cfg-linkedin').value = state.links.linkedin;
+      document.getElementById('cfg-tiktok').value = state.links.tiktok;
+      document.getElementById('cfg-instagram').value = state.links.instagram;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeSettings() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    document.getElementById('open-settings-btn').addEventListener('click', openSettings);
+    document.getElementById('close-settings-btn').addEventListener('click', closeSettings);
+    document.getElementById('cancel-settings-btn').addEventListener('click', closeSettings);
+    document.getElementById('settings-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.links = {
+        webhookUrl: document.getElementById('cfg-webhook').value.trim(),
+        whatsapp: document.getElementById('cfg-whatsapp').value.trim(),
+        youtube: document.getElementById('cfg-youtube').value.trim(),
+        github: document.getElementById('cfg-github').value.trim(),
+        linkedin: document.getElementById('cfg-linkedin').value.trim(),
+        tiktok: document.getElementById('cfg-tiktok').value.trim(),
+        instagram: document.getElementById('cfg-instagram').value.trim()
+      };
+      saveState();
+      renderSocials();
+      renderOrders();
+      closeSettings();
+      showToast('Links & Sheet webhook updated!');
+    });
+
+    renderOffers();
+    renderSummary();
+    renderSocials();
+    renderOrders();
+  </script>
+</body>
+</html>
