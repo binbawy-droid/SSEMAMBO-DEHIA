@@ -1,0 +1,41 @@
+name: Unpack Binbawy Order Hub
+on:
+  push:
+    branches: [main]
+    paths:
+      - "binbawy-order-hub.zip.b64"
+      - ".github/workflows/unpack-order-hub.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    if: github.event.head_commit.message != '[unpack-order-hub] Deploy source archive'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: true
+
+      - name: Extract website
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 --decode binbawy-order-hub.zip.b64 > /tmp/binbawy-order-hub.zip
+          mkdir -p binbawy-order-hub
+          unzip -o /tmp/binbawy-order-hub.zip -d binbawy-order-hub
+          sed -i 's#https://binbawytech.vercel.app#https://binbawy-order-hub.vercel.app#g' binbawy-order-hub/robots.txt binbawy-order-hub/sitemap.xml
+          rm -f binbawy-order-hub.zip.b64 /tmp/binbawy-order-hub.zip
+
+      - name: Commit extracted app
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add binbawy-order-hub
+          git add -u binbawy-order-hub.zip.b64
+          if ! git diff --cached --quiet; then
+            git commit -m "[unpack-order-hub] Deploy source archive"
+            git push
+          fi
