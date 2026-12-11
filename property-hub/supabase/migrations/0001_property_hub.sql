@@ -77,7 +77,7 @@ drop policy if exists "Listing owners and moderators read enquiries" on public.p
 create policy "Listing owners and moderators read enquiries" on public.property_hub_enquiries for select using (exists (select 1 from public.property_hub_listings l where l.id = listing_id and l.owner_id = auth.uid()) or private.property_hub_is_moderator());
 revoke insert, update on public.property_hub_profiles from authenticated;
 grant select on public.property_hub_profiles to authenticated;
-grant update (full_name, phone, country_code, business_name) on public.property_hub_profiles to authenticated;
+grant update (full_name, phone, country_code, business_name, account_type) on public.property_hub_profiles to authenticated;
 grant select, insert, update on public.property_hub_listings to anon, authenticated;
 grant select, insert on public.property_hub_enquiries to anon, authenticated;
 create or replace function public.property_hub_handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$
