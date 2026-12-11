@@ -20,7 +20,6 @@ const hasConfig = !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PU
 let supabase: SupabaseClient | null = null;
 if (hasConfig) supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
 const money = (n:number,c:string) => new Intl.NumberFormat(undefined,{style:"currency",currency:c,maximumFractionDigits:0}).format(n);
-const cover = (type:string) => type==="land" ? "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1000&q=85" : type==="commercial" || type==="office" ? "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1000&q=85" : type==="apartment" ? "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=1000&q=85" : "https://images.unsplash.com/photo-160059日は?auto=format";
 const fallbackCover = (type:string) => type==="land" ? "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1000&q=85" : type==="commercial" || type==="office" ? "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1000&q=85" : type==="apartment" ? "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=1000&q=85" : "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1000&q=85";
 
 export default function HomePage() {
@@ -36,6 +35,7 @@ export default function HomePage() {
   const [email,setEmail] = useState("");
   const [notice,setNotice] = useState("");
   const [loading,setLoading] = useState(false);
+  const [liveReady,setLiveReady] = useState(false);
   const [mobileNav,setMobileNav] = useState(false);
   const [form,setForm] = useState({title:"",description:"",listing_type:"rent",property_type:"house",country:"",city:"",currency:"USD",price:"",price_period:"month",bedrooms:"",bathrooms:"",area_value:"",images:""});
   const [contact,setContact] = useState({name:"",email:"",phone:"",message:"I am interested in this property. Please contact me."});
@@ -51,7 +51,7 @@ export default function HomePage() {
     let active=true;
     const load=async()=>{
       const {data,error}=await supabase!.from("property_hub_listings").select("*").eq("status","approved").order("featured",{ascending:false}).order("created_at",{ascending:false}).limit(60);
-      if(active && !error && data) setListings(data as Listing[]);
+      if(active && !error && data) { setListings(data as Listing[]); setLiveReady(true); }
       if(user){ const {data:p}=await supabase!.from("property_hub_profiles").select("*").eq("id",user.id).maybeSingle(); if(active)setProfile(p); }
     };
     load();
@@ -71,6 +71,8 @@ export default function HomePage() {
   const submitListing=async(e:React.FormEvent)=>{
     e.preventDefault(); if(!user || !supabase){setNotice("Sign in to submit a property.");setModal("login");return;}
     setLoading(true);
+    const accountType = profile?.account_type || "landlord";
+    await supabase.from("property_hub_profiles").update({account_type:accountType}).eq("id",user.id);
     const payload={owner_id:user.id,title:form.title,description:form.description,listing_type:form.listing_type,property_type:form.property_type,country:form.country,city:form.city,currency:form.currency,price:Number(form.price),price_period:form.listing_type==="sale"?"one_time":form.price_period,bedrooms:form.bedrooms?Number(form.bedrooms):null,bathrooms:form.bathrooms?Number(form.bathrooms):null,area_value:form.area_value?Number(form.area_value):null,images:form.images.split(",").map(x=>x.trim()).filter(Boolean),status:"pending"};
     const {error}=await supabase.from("property_hub_listings").insert(payload);
     setNotice(error?.message ?? "Property submitted for review. It will appear publicly after approval.");
@@ -96,7 +98,7 @@ export default function HomePage() {
     <section className="section listings-section" id="discover"><div className="section-head"><div><div className="eyebrow dark">THE PROPERTY COLLECTION</div><h2>Places worth <em>discovering.</em></h2><p>Explore available property from owners, landlords and real estate professionals.</p></div><div className="result-count">{filtered.length} <span>properties</span></div></div><div className="active-filters"><span><SlidersHorizontal size={15}/> Refine results</span>{mode!=="all"&&<button onClick={()=>setMode("all")}>{mode==="rent"?"Rent":mode==="sale"?"Sale":"Lease"} ×</button>}{kind!=="all"&&<button onClick={()=>setKind("all")}>{kind} ×</button>}{country&&<button onClick={()=>setCountry("")}>{country} ×</button>}</div>
       <div className="property-grid">{filtered.map((x,i)=><article className="property-card" key={x.id}><div className="property-image"><img src={x.images?.[0]||fallbackCover(x.property_type)} alt={x.title}/>{x.featured&&<span className="featured-tag">FEATURED</span>}<span className="type-tag">{x.listing_type==="rent"?"FOR RENT":x.listing_type==="lease"?"FOR LEASE":"FOR SALE"}</span><button className="save-btn" aria-label="Save property" onClick={()=>setNotice("Sign in to save properties to your shortlist.")}><Heart size={17}/></button></div><div className="property-info"><div className="location"><MapPin size={14}/>{x.city}, {x.country}</div><h3>{x.title}</h3><div className="price">{formatPrice(x)}</div><div className="property-meta">{x.bedrooms!=null&&<span><BedDouble size={15}/>{x.bedrooms} beds</span>}{x.bathrooms!=null&&<span><Bath size={15}/>{x.bathrooms} baths</span>}{x.area_value!=null&&<span><Maximize2 size={14}/>{x.area_value} {x.area_unit||"sqm"}</span>}</div><button className="card-link" onClick={()=>{setSelected(x);setModal("contact");}}>View property <ArrowRight size={16}/></button></div></article>)}</div>
       {filtered.length===0&&<div className="empty"><Search size={28}/><h3>No matching properties yet</h3><p>Try a different location or clear one of your filters.</p><button className="outline" onClick={()=>{setMode("all");setKind("all");setCountry("");setQuery("");}}>Clear filters</button></div>}
-      {!hasConfig&&<div className="demo-note">Preview mode: sample cards demonstrate the marketplace layout. Connect the Supabase database to publish and manage live listings.</div>}
+      {!liveReady&&<div className="demo-note">Preview mode: sample cards are illustrative, not live property offers. Live listings, accounts and enquiries activate after the Supabase database schema is applied.</div>}
     </section>
     <section className="split-section" id="agents"><div className="split-image"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1400&q=85" alt="Modern property interior"/></div><div className="split-copy"><div className="eyebrow dark">YOUR PROPERTY. YOUR AUDIENCE.</div><h2>Make your next<br/><em>move visible.</em></h2><p>Whether you manage one rental or represent a portfolio, BINBAWY PROPERTY HUB gives you a simple place to publish listings and connect with interested people across borders.</p><ul><li><CheckCircle2/> Create a landlord, agent or agency profile</li><li><CheckCircle2/> Publish rentals, sales and land listings</li><li><CheckCircle2/> Receive direct property enquiries</li><li><CheckCircle2/> Upgrade visibility with featured placement</li></ul><button className="primary" onClick={()=>setModal("create")}>Start listing <ArrowRight size={17}/></button></div></section>
     <section className="how-section section" id="how"><div className="eyebrow dark">A CLEARER WAY TO MOVE</div><h2>From search to <em>settled.</em></h2><div className="steps"><div><span>01</span><h3>Discover</h3><p>Search by location, property type and whether you want to rent, buy or lease.</p></div><div><span>02</span><h3>Connect</h3><p>Contact the landlord, owner or agent directly through the listing.</p></div><div><span>03</span><h3>Make it yours</h3><p>Arrange a viewing, verify the property and agree terms with the owner.</p></div></div></section>
