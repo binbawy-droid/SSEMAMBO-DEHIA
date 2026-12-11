@@ -86,7 +86,7 @@ begin
  values (new.id, coalesce(new.raw_user_meta_data->>'full_name',''), coalesce(new.raw_user_meta_data->>'account_type','landlord'))
  on conflict (id) do nothing;
  return new;
-end; $;
+end; $$;
 revoke execute on function public.property_hub_handle_new_user() from public;
 drop trigger if exists property_hub_on_auth_user_created on auth.users;
 create trigger property_hub_on_auth_user_created after insert on auth.users for each row execute procedure public.property_hub_handle_new_user();
