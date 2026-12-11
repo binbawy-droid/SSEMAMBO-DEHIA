@@ -52,7 +52,7 @@ revoke all on schema private from public;
 grant usage on schema private to anon, authenticated;
 create or replace function private.property_hub_is_moderator() returns boolean
 language sql stable security definer set search_path = ''
-as $$ select exists (select 1 from public.property_hub_profiles where id = auth.uid() and role in ('admin','moderator')); $$;
+as 'select exists (select 1 from public.property_hub_profiles where id = auth.uid() and role in ('admin','moderator'));';
 revoke execute on function private.property_hub_is_moderator() from public;
 grant execute on function private.property_hub_is_moderator() to anon, authenticated;
 alter table public.property_hub_profiles enable row level security;
