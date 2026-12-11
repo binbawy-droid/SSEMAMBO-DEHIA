@@ -47,27 +47,31 @@ create table if not exists public.property_hub_enquiries (
 );
 create index if not exists property_hub_listings_search_idx on public.property_hub_listings (status, listing_type, property_type, country, city);
 create index if not exists property_hub_listings_created_idx on public.property_hub_listings (created_at desc);
+create or replace function public.property_hub_is_moderator() returns boolean
+language sql stable security definer set search_path = public
+as $ select exists (select 1 from public.property_hub_profiles where id = auth.uid() and role in ('admin','moderator')); $;
+grant execute on function public.property_hub_is_moderator() to anon, authenticated;
 alter table public.property_hub_profiles enable row level security;
 alter table public.property_hub_listings enable row level security;
 alter table public.property_hub_enquiries enable row level security;
 drop policy if exists "Profiles readable by owner or admins" on public.property_hub_profiles;
-create policy "Profiles readable by owner or admins" on public.property_hub_profiles for select using (auth.uid() = id or exists (select 1 from public.property_hub_profiles p where p.id = auth.uid() and p.role in ('admin','moderator')));
+create policy "Profiles readable by owner or admins" on public.property_hub_profiles for select using (auth.uid() = id or public.property_hub_is_moderator());
 drop policy if exists "Users create own profile" on public.property_hub_profiles;
 create policy "Users create own profile" on public.property_hub_profiles for insert with check (auth.uid() = id);
 drop policy if exists "Users update own profile" on public.property_hub_profiles;
-create policy "Users update own profile" on public.property_hub_profiles for update using (auth.uid() = id) with check (auth.uid() = id and role = (select role from public.property_hub_profiles where id = auth.uid()));
+create policy "Users update own profile" on public.property_hub_profiles for update using (auth.uid() = id) with check (auth.uid() = id and role = 'member');
 drop policy if exists "Public read approved listings" on public.property_hub_listings;
-create policy "Public read approved listings" on public.property_hub_listings for select using (status = 'approved' or owner_id = auth.uid() or exists (select 1 from public.property_hub_profiles p where p.id = auth.uid() and p.role in ('admin','moderator')));
+create policy "Public read approved listings" on public.property_hub_listings for select using (status = 'approved' or owner_id = auth.uid() or public.property_hub_is_moderator());
 drop policy if exists "Authenticated users create pending listings" on public.property_hub_listings;
 create policy "Authenticated users create pending listings" on public.property_hub_listings for insert to authenticated with check (owner_id = auth.uid() and status = 'pending');
 drop policy if exists "Owners update own pending listings" on public.property_hub_listings;
 create policy "Owners update own pending listings" on public.property_hub_listings for update to authenticated using (owner_id = auth.uid() and status in ('pending','rejected')) with check (owner_id = auth.uid() and status in ('pending','rejected'));
 drop policy if exists "Moderators update listing status" on public.property_hub_listings;
-create policy "Moderators update listing status" on public.property_hub_listings for update to authenticated using (exists (select 1 from public.property_hub_profiles p where p.id = auth.uid() and p.role in ('admin','moderator'))) with check (exists (select 1 from public.property_hub_profiles p where p.id = auth.uid() and p.role in ('admin','moderator')));
+create policy "Moderators update listing status" on public.property_hub_listings for update to authenticated using (public.property_hub_is_moderator()) with check (public.property_hub_is_moderator());
 drop policy if exists "Anyone can submit enquiries" on public.property_hub_enquiries;
 create policy "Anyone can submit enquiries" on public.property_hub_enquiries for insert with check (true);
 drop policy if exists "Listing owners and moderators read enquiries" on public.property_hub_enquiries;
-create policy "Listing owners and moderators read enquiries" on public.property_hub_enquiries for select using (exists (select 1 from public.property_hub_listings l where l.id = listing_id and l.owner_id = auth.uid()) or exists (select 1 from public.property_hub_profiles p where p.id = auth.uid() and p.role in ('admin','moderator')));
+create policy "Listing owners and moderators read enquiries" on public.property_hub_enquiries for select using (exists (select 1 from public.property_hub_listings l where l.id = listing_id and l.owner_id = auth.uid()) or public.property_hub_is_moderator());
 grant select, insert, update on public.property_hub_profiles to authenticated;
 grant select, insert, update on public.property_hub_listings to anon, authenticated;
 grant select, insert on public.property_hub_enquiries to anon, authenticated;
