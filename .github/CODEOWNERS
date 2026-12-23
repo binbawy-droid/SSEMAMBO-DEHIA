@@ -1,0 +1,6 @@
+# Review sensitive application and deployment controls before merging.
+* @binbawy-droid
+/vercel.json @binbawy-droid
+/.github/workflows/ @binbawy-droid
+/supabase/ @binbawy-droid
+/api/ @binbawy-droid
