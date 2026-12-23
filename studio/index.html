@@ -134,6 +134,12 @@
 .gemini-badge{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--line);border-radius:99px;padding:.3rem .65rem;font-size:10px;color:var(--muted);font-weight:600;white-space:nowrap}.gemini-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#a7834e;display:inline-block}.gemini-badge[data-state="ready"]::before{background:#27845b}
 @media(max-width:760px){.trust-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:440px){.trust-grid{grid-template-columns:1fr}}
+
+/* First-login onboarding guide */
+.guide-overlay{position:fixed;inset:0;z-index:1200;background:rgba(18,20,34,.72);display:none;align-items:center;justify-content:center;padding:18px}
+.guide-overlay.open{display:flex}.guide-card{width:min(680px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:22px;padding:clamp(22px,4vw,38px);box-shadow:0 30px 100px #0005;color:#211d35}
+.guide-card h2{font-size:clamp(27px,4vw,38px);line-height:1.1;margin:8px 0 12px}.guide-card p,.guide-card li{color:#625e73;line-height:1.65}.guide-card ol{padding-left:22px}.guide-card li{margin:9px 0}.guide-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+@media(prefers-reduced-motion:no-preference){.guide-card{animation:guideEnter .24s ease-out}@keyframes guideEnter{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}}
 </style>
 <link rel="stylesheet" href="/binbawy-site-v2.css?v=2">
 </head>
@@ -162,7 +168,7 @@
 
 
 <section class="wrap workspace" id="workspace" aria-live="polite">
-<div class="workspace-head"><div><div class="eyebrow">Your BINBAWY workspace</div><h2 id="workspace-greeting">Welcome</h2><p id="workspace-route" class="intro" style="font-size:13px;margin:0">Your dashboard is ready.</p></div><div class="workspace-actions"><a class="btn alt" href="/dashboard.html">Open dashboard</a><a class="btn alt" href="#jobs">Browse jobs</a><button class="btn" id="sign-out" type="button">Sign out</button></div></div>
+<div class="workspace-head"><div><div class="eyebrow">Your BINBAWY workspace</div><h2 id="workspace-greeting">Welcome</h2><p id="workspace-route" class="intro" style="font-size:13px;margin:0">Your dashboard is ready.</p></div><div class="workspace-actions"><a class="btn alt" href="/dashboard.html">Open dashboard</a><button class="btn alt" id="quick-guide-open" type="button">Quick guide</button><a class="btn alt" href="#jobs">Browse jobs</a><button class="btn" id="sign-out" type="button">Sign out</button></div></div>
 <div class="workspace-grid">
 <div class="workspace-tile"><strong id="application-count">0</strong><span>Job applications</span><a href="#jobs">Browse opportunities</a></div>
 <div class="workspace-tile"><strong>Notion + AI</strong><span>Knowledge base and project notes</span><a href="https://www.notion.so/login" target="_blank" rel="noopener">Open Notion ↗</a></div>
@@ -337,12 +343,45 @@
 <form id="job-apply-form"><input type="hidden" id="apply-job-id">
 <label>Full name<input id="apply-name" required maxlength="120"></label><label>Email<input id="apply-email" type="email" required maxlength="254"></label><label>Phone<input id="apply-phone" maxlength="40"></label><label>Portfolio / LinkedIn URL<input id="apply-portfolio" type="url" maxlength="500"></label><label>CV / résumé link<input id="apply-cv" type="url" maxlength="500"></label><label>Cover note<textarea id="apply-cover" maxlength="4000"></textarea></label><button class="btn" type="submit">Submit application</button><div class="portal-message" id="apply-message" role="status"></div></form>
 </div></div>
+<div class="guide-overlay" id="welcome-guide" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+  <section class="guide-card">
+    <div class="eyebrow">Your first visit · BINBAWY TECH UG</div>
+    <h2 id="guide-title">Welcome to your workspace.</h2>
+    <p>Your account is ready. This short guide explains where to find the main parts of the website.</p>
+    <ol>
+      <li><strong>Explore the studio:</strong> review our software, AI, automation and digital services from the main navigation.</li>
+      <li><strong>Projects and enquiries:</strong> submit a build request and follow your project, quote and milestones from the dashboard.</li>
+      <li><strong>Jobs and opportunities:</strong> browse published opportunities and track applications linked to your account.</li>
+      <li><strong>Learning and tools:</strong> use the Digital Skills pages, articles and listed workspace tools to continue learning and working.</li>
+      <li><strong>Account and support:</strong> return to your workspace, reopen this guide, or sign out when using a shared device.</li>
+    </ol>
+    <p>Only your own account records are shown to you. Administrative controls and other users' records are restricted to the authorised administrator.</p>
+    <div class="guide-actions"><a class="btn" id="guide-dashboard" href="/dashboard.html">Continue to dashboard</a><button class="btn alt" id="guide-close" type="button">Explore the website</button></div>
+  </section>
+</div>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';
 const SUPABASE_URL='https://sfcricqrwzqzcegfktmc.supabase.co';
 const SUPABASE_KEY='sb_publishable_xidfw3k2Uo2JiiRwJGAHBw_M_fsGPxt';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-let currentUser=null,authMode='signin';
+let currentUser=null,authMode='signin',signupCooldownUntil=0,signupCooldownTimer=null;
+function startSignupCooldown(seconds=60){
+  signupCooldownUntil=Date.now()+seconds*1000;
+  if(signupCooldownTimer)clearInterval(signupCooldownTimer);
+  const tick=()=>{const left=Math.max(0,Math.ceil((signupCooldownUntil-Date.now())/1000));const button=$('auth-submit');if(authMode==='signup'){button.disabled=left>0;button.textContent=left>0?'Create account ('+left+'s)':'Create account';}if(!left&&signupCooldownTimer){clearInterval(signupCooldownTimer);signupCooldownTimer=null;}};
+  tick();signupCooldownTimer=setInterval(tick,1000);
+}
+function showWelcomeGuide(user){
+  const key='binbawy-welcome-guide-v1:'+user.id;
+  const guide=$('welcome-guide');
+  const close=()=>{guide.classList.remove('open');try{localStorage.setItem(key,'seen');}catch{}};
+  $('guide-close').onclick=close;
+  $('guide-dashboard').onclick=()=>{try{localStorage.setItem(key,'seen');}catch{}};
+  $('quick-guide-open').onclick=()=>guide.classList.add('open');
+  let seen=false;try{seen=localStorage.getItem(key)==='seen';}catch{}
+  if(!seen)guide.classList.add('open');
+}
+
 const $=id=>document.getElementById(id);
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function modal(id,open){$(id).classList.toggle('open',open);}
@@ -361,6 +400,7 @@ async function loadWorkspace(user){
   const {count,error}=await supabase.from('binbawy_job_applications').select('id',{count:'exact',head:true}).eq('applicant_id',user.id);
   $('application-count').textContent=error?'—':String(count||0);
   $('workspace').classList.add('show');
+  showWelcomeGuide(user);
   $('open-auth').textContent='My workspace';
   const isAdmin=isAuthorisedAdmin(user);$('admin-panel').hidden=!isAdmin;if(isAdmin)await refreshAdminPanel();
 }
@@ -403,13 +443,13 @@ $('auth-form').addEventListener('submit',async e=>{
       const full_name=$('auth-name').value.trim(),engagement_goal=$('auth-goal').value;
       const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name,engagement_goal},emailRedirectTo:window.location.origin+'/'}});if(error)throw error;
       if(data.session){currentUser=data.user;await supabase.from('binbawy_portal_profiles').upsert({id:data.user.id,full_name,engagement_goal},{onConflict:'id'});modal('portal-auth-modal',false);postAuthRedirect();}
-      else{msg.textContent='Account created. Check your email to confirm the address, then sign in.';}
+      else{startSignupCooldown(60);msg.textContent='Account created. Check your inbox and spam folder for the confirmation link. After you confirm, this website will restore your signed-in session and open your welcome guide.';}
     }else{
       const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;
       await supabase.from('binbawy_portal_profiles').upsert({id:data.user.id,full_name:data.user.user_metadata?.full_name||'',engagement_goal:data.user.user_metadata?.engagement_goal||'other'},{onConflict:'id'});
       modal('portal-auth-modal',false);postAuthRedirect();
     }
-  }catch(err){msg.textContent=err.message||'Unable to complete authentication.';}finally{$('auth-submit').disabled=false;}
+  }catch(err){if(authMode==='signup'&&(err?.status===429||/rate limit|too many requests|over_email_send_rate_limit/i.test(err?.message||''))){startSignupCooldown(60);msg.textContent='Email confirmation is temporarily rate-limited. Wait for the countdown to finish before trying again, and check your inbox or spam folder first.';}else{msg.textContent=err.message||'Unable to complete authentication.';}}finally{if(Date.now()>=signupCooldownUntil){$('auth-submit').disabled=false;$('auth-submit').textContent=authMode==='signup'?'Create account':'Sign in';}}
 });
 $('forgot-password').addEventListener('click',async()=>{const email=$('auth-email').value.trim();if(!email){$('auth-message').textContent='Enter your email address first.';return;}const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/'});$('auth-message').textContent=error?error.message:'If the account exists, a password-reset email has been sent.';});
 $('sign-out').addEventListener('click',async()=>{await supabase.auth.signOut();currentUser=null;$('workspace').classList.remove('show');$('open-auth').textContent='Sign in';});
