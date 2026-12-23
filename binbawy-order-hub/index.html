@@ -63,6 +63,12 @@
     @media(max-width:420px){.brand-lockup small{font-size:7px}.brand-mark{width:33px;height:33px}.nav-actions{gap:8px}.nav-cta{gap:7px}.cinematic-hero{min-height:680px}.hero-actions{gap:16px}.hero-proof{font-size:7px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal-on-scroll{opacity:1;transform:none}}
 
+  
+    .app-portfolio{padding:clamp(22px,4vw,42px);border:1px solid rgba(143,255,225,.16);border-radius:26px;background:linear-gradient(145deg,#0c2422,#071615 70%);color:#eefbf6}
+    .app-portfolio-heading{display:flex;align-items:end;justify-content:space-between;gap:22px;margin-bottom:26px}.app-eyebrow{font-size:9px;letter-spacing:.2em;font-weight:800;color:#43e5c2}.app-portfolio-heading h2{font-size:clamp(26px,3.2vw,38px);line-height:1.12;letter-spacing:-.04em;font-weight:700;margin:12px 0}.app-portfolio-heading p{font-size:13px;line-height:1.7;color:#a8c2b9;max-width:580px}.app-all-link{white-space:nowrap;color:#78f3d7;font-size:10px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid rgba(120,243,215,.5);padding-bottom:8px}
+    .app-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.app-showcase-card{display:block;overflow:hidden;border:1px solid rgba(160,222,207,.16);border-radius:17px;background:#102a27;color:#eefbf6;text-decoration:none;transition:transform .3s,border-color .3s,box-shadow .3s}.app-showcase-card:hover{transform:translateY(-5px);border-color:rgba(63,235,198,.65);box-shadow:0 18px 38px rgba(0,0,0,.25)}.app-card-image{height:150px;position:relative;overflow:hidden;background:#173532}.app-card-image:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(3,17,16,.75),transparent 75%)}.app-card-image img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.app-showcase-card:hover .app-card-image img{transform:scale(1.07)}.app-card-image span{position:absolute;z-index:1;left:13px;bottom:12px;font-size:8px;font-weight:800;letter-spacing:.16em;color:#b9fff0}.app-card-copy{padding:17px}.app-card-copy h3{font-size:16px;font-weight:750;display:flex;justify-content:space-between;gap:10px}.app-card-copy h3 b{color:#43e5c2}.app-card-copy p{font-size:11px;line-height:1.7;color:#aac0b9;margin-top:8px;min-height:57px}.app-card-copy small{display:inline-block;margin-top:13px;font-size:8px;font-weight:800;letter-spacing:.16em;color:#62e9cb}
+    @media(max-width:800px){.app-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-portfolio-heading{align-items:start;flex-direction:column}}@media(max-width:520px){.app-card-grid{grid-template-columns:1fr}.app-card-image{height:175px}.app-card-copy p{min-height:0}}
+
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -77,6 +83,7 @@
       </a>
       <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
         <a href="#offers">Solutions <span>⌄</span></a>
+        <a href="#applications">Applications</a>
         <a href="#order">Technology</a>
         <a href="#socials">About</a>
         <a href="#orders-desk">Resources</a>
@@ -121,6 +128,40 @@
         </div>
       </div>
       <div id="offers-grid" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
+    </section>
+
+    <!-- BINBAWY application portfolio -->
+    <section id="applications" class="app-portfolio mt-16">
+      <div class="app-portfolio-heading">
+        <div><span class="app-eyebrow">THE BINBAWY DIGITAL ECOSYSTEM</span><h2>Tools built to move work forward.</h2><p>Explore our applications for business operations, AI productivity, video workflows and digital services.</p></div>
+        <a href="mailto:binbawy@gmail.com?subject=BINBAWY%20Application%20Enquiry" class="app-all-link">Discuss an application ↗</a>
+      </div>
+      <div class="app-card-grid">
+        <a class="app-showcase-card" href="https://eslam-billing-system.vercel.app/" target="_blank" rel="noopener noreferrer">
+          <div class="app-card-image"><img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=80" alt="Server racks and network infrastructure" loading="lazy"><span>ISP OPERATIONS</span></div>
+          <div class="app-card-copy"><h3>Eslam Billing System <b>↗</b></h3><p>ISP customer management, billing workflows, network operations and mobile-money readiness.</p><small>OPEN APPLICATION</small></div>
+        </a>
+        <a class="app-showcase-card" href="https://dehiagpt.vercel.app/" target="_blank" rel="noopener noreferrer">
+          <div class="app-card-image"><img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=900&q=80" alt="Abstract artificial intelligence visual" loading="lazy"><span>AI WORKSPACE</span></div>
+          <div class="app-card-copy"><h3>DEHIAGPT <b>↗</b></h3><p>Cloud-connected AI workspace for writing, coding, research and productivity.</p><small>OPEN APPLICATION</small></div>
+        </a>
+        <a class="app-showcase-card" href="https://clipforge-ai-cyan.vercel.app/" target="_blank" rel="noopener noreferrer">
+          <div class="app-card-image"><img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=900&q=80" alt="Video production and editing workspace" loading="lazy"><span>CREATOR TOOLS</span></div>
+          <div class="app-card-copy"><h3>ClipForge AI <b>↗</b></h3><p>Turn long-form videos into short-form content and streamline creator workflows.</p><small>OPEN APPLICATION</small></div>
+        </a>
+        <a class="app-showcase-card" href="https://binbawy-property-hub.vercel.app/" target="_blank" rel="noopener noreferrer">
+          <div class="app-card-image"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80" alt="Modern residential property interior" loading="lazy"><span>PROPERTY TECHNOLOGY</span></div>
+          <div class="app-card-copy"><h3>BINBAWY Property Hub <b>↗</b></h3><p>Digital property discovery and real-estate information experiences.</p><small>OPEN APPLICATION</small></div>
+        </a>
+        <a class="app-showcase-card" href="https://student-hub-website-beta.vercel.app/" target="_blank" rel="noopener noreferrer">
+          <div class="app-card-image"><img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80" alt="Students collaborating while learning" loading="lazy"><span>EDTECH</span></div>
+          <div class="app-card-copy"><h3>Student Hub <b>↗</b></h3><p>Student-focused learning resources and digital campus tools.</p><small>OPEN APPLICATION</small></div>
+        </a>
+        <a class="app-showcase-card" href="https://ai-creator-hub-uganda.vercel.app/" target="_blank" rel="noopener noreferrer">
+          <div class="app-card-image"><img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80" alt="Developer workspace with laptop and code" loading="lazy"><span>CREATOR COMMUNITY</span></div>
+          <div class="app-card-copy"><h3>AI Creator Hub Uganda <b>↗</b></h3><p>AI learning, creator resources and digital production community.</p><small>OPEN APPLICATION</small></div>
+        </a>
+      </div>
     </section>
 
     <!-- Order Intake + Live Summary -->
