@@ -8,11 +8,10 @@ function send(res, status, body) {
 }
 function allowedOrigin(req) {
   const origin = req.headers.origin;
-  if (!origin) return true;
-  try { return new URL(origin).host === req.headers.host; } catch { return false; }
+  return origin === "https://binbawy-tech-ug.vercel.app";
 }
 function rateLimited(req) {
-  const ip = String(req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
+  const ip = String(req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
   const now = Date.now();
   const entry = recent.get(ip);
   if (entry && now - entry.start < 60_000 && entry.count >= 8) return true;
@@ -26,6 +25,10 @@ function clean(value, max) { return String(value ?? "").trim().slice(0, max); }
 export default async function handler(req, res) {
   if (req.method !== "POST") return send(res, 405, { error: "Method not allowed" });
   if (!allowedOrigin(req)) return send(res, 403, { error: "Origin not allowed" });
+  if (!String(req.headers["content-type"] || "").toLowerCase().startsWith("application/json")) return send(res, 415, { error: "Content-Type must be application/json" });
+  const contentLength = Number(req.headers["content-length"] || 0);
+  if (contentLength > 65536) return send(res, 413, { error: "Request is too large." });
+  if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) return send(res, 400, { error: "A JSON request body is required." });
   if (rateLimited(req)) return send(res, 429, { error: "Too many submissions. Please wait and try again." });
   if (!process.env.GEMINI_API_KEY) return send(res, 503, { error: "AI screening is not configured yet." });
 
