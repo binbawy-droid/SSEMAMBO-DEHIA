@@ -256,3 +256,59 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:980px){.story-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.story-card-featured{grid-column:span 2}}
 @media(max-width:620px){.story-grid{grid-template-columns:1fr;gap:15px}.story-card-featured{grid-column:auto;flex-direction:column}.story-card-featured .story-visual{width:100%;height:225px;min-height:225px;flex-basis:auto;border-right:0;border-bottom:1px solid rgba(255,255,255,.12)}.story-card-featured .story-copy{padding:21px}.story-visual{height:220px}.story-heading h2{font-size:clamp(32px,10vw,44px)!important}}
 @media(prefers-reduced-motion:reduce){.story-visual img{transition:none!important}.story-card:hover .story-visual img{transform:none}}
+
+
+/* BINBAWY TECH — fixed task sidebar and photographic motion system */
+:root{--side-width:258px}
+html{scroll-padding-top:24px}
+body{overflow-x:hidden}
+.site-sidebar{position:fixed;z-index:1200;inset:0 auto 0 0;width:var(--side-width);height:100dvh;display:flex;flex-direction:column;padding:28px 18px 20px;background:linear-gradient(180deg,#111319 0%,#0b0c11 100%);border-right:1px solid rgba(255,255,255,.12);box-shadow:18px 0 55px rgba(0,0,0,.22);overflow-y:auto}
+.site-sidebar .brand{display:block;padding:4px 12px 24px;border-bottom:1px solid rgba(255,255,255,.10);font-size:18px;line-height:1.1;letter-spacing:.18em}
+.site-sidebar .brand span{display:inline;color:#ff5b65;font-size:18px;font-weight:800;letter-spacing:.12em;margin-left:5px}
+.site-sidebar .brand small{display:block;margin-top:9px;color:#858791;font-size:9px;letter-spacing:.2em}
+.sidebar-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:18px 10px 22px;color:#9b9da6;font-size:9px;font-weight:700;letter-spacing:.15em}
+.sidebar-status-dot{width:7px;height:7px;border-radius:50%;background:#ff5964;box-shadow:0 0 12px rgba(255,89,100,.7)}
+.sidebar-status .gemini-badge{font-size:8px;padding:4px 7px}
+.sidebar-label{padding:0 11px 9px;color:#666974;font-size:9px;font-weight:700;letter-spacing:.2em}
+.site-sidebar .navlinks{display:grid;grid-template-columns:1fr;gap:5px;align-items:stretch;width:100%;overflow:visible}
+.site-sidebar .side-link{display:flex;align-items:center;gap:13px;padding:11px 12px;border:1px solid transparent;border-radius:10px;color:#b8bac3;font-size:11px;font-weight:600;letter-spacing:.025em;transition:background .22s,border-color .22s,color .22s,transform .22s}
+.site-sidebar .side-link:hover,.site-sidebar .side-link.active{background:rgba(255,77,89,.09);border-color:rgba(255,100,110,.22);color:#fff;transform:translateX(3px)}
+.side-number{width:22px;color:#777a85;font-size:9px;font-variant-numeric:tabular-nums}
+.side-link.active .side-number{color:#ff6670}
+.sidebar-bottom{margin-top:auto;padding:22px 8px 0;border-top:1px solid rgba(255,255,255,.10)}
+.sidebar-contact{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:13px 14px;border-radius:10px;background:#ff4d59;color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em}
+.sidebar-contact:hover{background:#ff6872;color:#fff}
+.sidebar-bottom .nav-auth{width:100%;padding:12px 8px;border-radius:9px;font-size:9px}
+.sidebar-bottom p{margin:14px 0 0;color:#686b75;font-size:8px;letter-spacing:.17em;text-align:center}
+.topline,body>main,body>footer{margin-left:var(--side-width)}
+.topline .wrap{width:min(1220px,calc(100% - 48px))}
+.mobile-topbar{display:none}
+.sidebar-toggle{display:none}
+.sidebar-scrim[hidden]{display:none}
+.story-visual img{animation:photo-drift 22s ease-in-out infinite alternate;will-change:transform}
+.story-card:nth-child(2n) .story-visual img{animation-delay:-8s}
+.story-card:nth-child(3n) .story-visual img{animation-delay:-14s}
+.portrait img{transform:scale(1.015);transition:transform 1s cubic-bezier(.2,.7,.2,1),filter .8s}
+.portrait:hover img{transform:scale(1.055) translateY(-2px)}
+.story-card.motion-ready,.portrait.motion-ready,.service.motion-ready,.project.motion-ready,.engage-card.motion-ready,.trust-grid article.motion-ready{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s;transition-delay:var(--motion-delay,0ms)}
+.story-card.motion-ready.is-visible,.portrait.motion-ready.is-visible,.service.motion-ready.is-visible,.project.motion-ready.is-visible,.engage-card.motion-ready.is-visible,.trust-grid article.motion-ready.is-visible{opacity:1;transform:translateY(0)}
+@keyframes photo-drift{0%{transform:scale(1.025) translate3d(-.3%,0,0)}100%{transform:scale(1.10) translate3d(.5%,-.7%,0)}}
+@media(max-width:900px){
+ :root{--side-width:0px}
+ .site-sidebar{width:min(300px,84vw);transform:translateX(-105%);transition:transform .32s cubic-bezier(.2,.7,.2,1);box-shadow:25px 0 70px rgba(0,0,0,.55)}
+ .site-sidebar.is-open{transform:translateX(0)}
+ .sidebar-scrim{position:fixed;z-index:1190;inset:0;background:rgba(0,0,0,.66);backdrop-filter:blur(4px)}
+ .sidebar-toggle{position:fixed;z-index:1180;left:14px;top:13px;display:flex;flex-direction:column;justify-content:center;gap:5px;width:42px;height:42px;padding:10px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(16,17,23,.92);box-shadow:0 8px 25px rgba(0,0,0,.3);cursor:pointer}
+ .sidebar-toggle span{height:2px;width:100%;background:#ff6670;border-radius:3px}
+ .mobile-topbar{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;min-height:68px;padding:10px 65px;border-bottom:1px solid rgba(255,255,255,.12);background:#08090d}
+ .mobile-brand{color:#fff;font-size:12px;font-weight:800;letter-spacing:.15em}
+ .mobile-topbar>span{color:#858791;font-size:8px;letter-spacing:.17em}
+ .topline,body>main,body>footer{margin-left:0}
+ .topline .wrap{width:calc(100% - 34px)}
+}
+@media(max-width:480px){.site-sidebar{padding:23px 14px 16px}.mobile-topbar{min-height:62px}.topline .wrap{gap:8px;font-size:8px}.story-visual img{animation-duration:28s}}
+@media(prefers-reduced-motion:reduce){
+ .story-visual img{animation:none!important;transform:none!important}
+ .motion-ready,.motion-ready.is-visible{opacity:1!important;transform:none!important;transition:none!important}
+ .site-sidebar{transition:none!important}
+}
