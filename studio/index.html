@@ -428,7 +428,7 @@ $('engage-signin').addEventListener('click',e=>{e.preventDefault();setAuthMode('
 $('switch-auth').addEventListener('click',()=>setAuthMode(authMode==='signin'?'signup':'signin'));
 document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>modal(btn.dataset.close,false)));
 document.querySelectorAll('.modal-overlay').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');}));
-function postAuthRedirect(){const next=new URLSearchParams(window.location.search).get('next');const destination=next&&next.startsWith('/')&&!next.startsWith('//')?next:'/dashboard.html';window.location.assign(destination);}
+function postAuthRedirect(){const next=new URLSearchParams(window.location.search).get('next');let destination='/dashboard.html';if(next){try{const parsed=new URL(next,window.location.origin);if(parsed.origin===window.location.origin&&next.startsWith('/')&&!next.startsWith('//'))destination=parsed.pathname+parsed.search+parsed.hash;}catch{}}window.location.assign(destination);}
 $('admin-google-signin').addEventListener('click',async()=>{
  const msg=$('auth-message');msg.textContent='Redirecting to Google…';
  const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/',queryParams:{prompt:'select_account'}}});
