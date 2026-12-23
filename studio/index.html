@@ -368,7 +368,7 @@ let currentUser=null,authMode='signin',signupCooldownUntil=0,signupCooldownTimer
 function startSignupCooldown(seconds=60){
   signupCooldownUntil=Date.now()+seconds*1000;
   if(signupCooldownTimer)clearInterval(signupCooldownTimer);
-  const tick=()=>{const left=Math.max(0,Math.ceil((signupCooldownUntil-Date.now())/1000));const button=$('auth-submit');if(authMode==='signup'){button.disabled=left>0;button.textContent=left>0?'Create account ('+left+'s)':'Create account';}if(!left&&signupCooldownTimer){clearInterval(signupCooldownTimer);signupCooldownTimer=null;}};
+  const tick=()=>{const left=Math.max(0,Math.ceil((signupCooldownUntil-Date.now())/1000));const button=$('auth-submit');if(authMode==='signup'){button.disabled=left>0;button.textContent=left>0?'Create account ('+left+'s)':'Create account';}else{button.disabled=false;button.textContent=authMode==='recovery'?'Update password':'Sign in';}if(!left&&signupCooldownTimer){clearInterval(signupCooldownTimer);signupCooldownTimer=null;}};
   tick();signupCooldownTimer=setInterval(tick,1000);
 }
 function showWelcomeGuide(user){
@@ -385,7 +385,7 @@ function showWelcomeGuide(user){
 const $=id=>document.getElementById(id);
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function modal(id,open){$(id).classList.toggle('open',open);}
-function setAuthMode(mode){authMode=mode;const signup=mode==='signup';$('auth-title').textContent=signup?'Create your account':'Sign in to your workspace';$('auth-intro').textContent=signup?'Choose the area you want to engage with. Your workspace will be grouped around this goal.':'Use your email and password to access your personal workspace.';$('auth-name-wrap').hidden=!signup;$('auth-goal-wrap').hidden=!signup;$('auth-name').required=signup;$('auth-email').parentElement.hidden=false;$('auth-password').autocomplete=signup?'new-password':'current-password';$('auth-submit').textContent=signup?'Create account':'Sign in';$('switch-auth').parentElement.hidden=false;$('switch-auth').textContent=signup?'I already have an account':'Create an account';$('forgot-password').hidden=signup;$('auth-message').textContent='';}
+function setAuthMode(mode){authMode=mode;const signup=mode==='signup';$('auth-title').textContent=signup?'Create your account':'Sign in to your workspace';$('auth-intro').textContent=signup?'Choose the area you want to engage with. Your workspace will be grouped around this goal.':'Use your email and password to access your personal workspace.';$('auth-name-wrap').hidden=!signup;$('auth-goal-wrap').hidden=!signup;$('auth-name').required=signup;$('auth-email').parentElement.hidden=false;$('auth-password').autocomplete=signup?'new-password':'current-password';$('auth-submit').disabled=signup&&Date.now()<signupCooldownUntil;$('auth-submit').textContent=signup?(signup&&Date.now()<signupCooldownUntil?'Create account ('+Math.ceil((signupCooldownUntil-Date.now())/1000)+'s)':'Create account'):'Sign in';$('switch-auth').parentElement.hidden=false;$('switch-auth').textContent=signup?'I already have an account':'Create an account';$('forgot-password').hidden=signup;$('auth-message').textContent='';}
 function isAuthorisedAdmin(user){
  const providers=user?.app_metadata?.providers||[];
  return user?.email?.toLowerCase()==='binbawy@gmail.com'&&user?.app_metadata?.role==='admin'&&(providers.includes('google')||user?.app_metadata?.provider==='google');
