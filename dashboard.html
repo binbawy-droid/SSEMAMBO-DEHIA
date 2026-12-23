@@ -65,7 +65,8 @@ const money=v=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).
 $('year').textContent=new Date().getFullYear();
 function empty(host,msg){$(host).innerHTML='<div class="empty">'+esc(msg)+'</div>';}
 async function load(user){
- const isAdmin=user.app_metadata?.role==='admin';
+ const providers=user.app_metadata?.providers||[];
+ const isAdmin=user.email?.toLowerCase()==='binbawy@gmail.com'&&user.app_metadata?.role==='admin'&&(providers.includes('google')||user.app_metadata?.provider==='google');
  const name=user.user_metadata?.full_name||user.email?.split('@')[0]||'there';
  $('welcome').textContent='Welcome, '+name;
  $('role-note').textContent=isAdmin?'Founder view: client builds, job applications and publishing controls.':'Your private project records, quotes, milestones and job applications.';
