@@ -99,6 +99,7 @@ import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.89.0';
 const supabase=createClient('https://sfcricqrwzqzcegfktmc.supabase.co','sb_publishable_xidfw3k2Uo2JiiRwJGAHBw_M_fsGPxt',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function safeHttpUrl(value){try{const url=new URL(String(value||''),window.location.origin);return ['https:','http:'].includes(url.protocol)?url.href:'https://weworkremotely.com/remote-jobs';}catch{return 'https://weworkremotely.com/remote-jobs';}}
 function applyPlatformFilters(){
  const country=document.getElementById('country-filter').value,payout=document.getElementById('payout-filter').value;
  let shown=0;
@@ -118,7 +119,7 @@ async function loadRemote(){
   if(!r.ok)throw new Error('Daily feed has not been generated yet');
   const items=await r.json();
   if(!Array.isArray(items)||!items.length)throw new Error('No syndicated listings are available at this time');
-  host.innerHTML=items.slice(0,24).map(j=>'<article class="job"><small>'+esc(j.company||'We Work Remotely')+' · '+esc(j.published||'Recently listed')+'</small><h3>'+esc(j.title)+'</h3><p>'+esc(j.summary||'Open the original listing for full details.')+'</p><a href="'+esc(j.url)+'" target="_blank" rel="noopener">View original listing ↗</a></article>').join('');
+  host.innerHTML=items.slice(0,24).map(j=>'<article class="job"><small>'+esc(j.company||'We Work Remotely')+' · '+esc(j.published||'Recently listed')+'</small><h3>'+esc(j.title)+'</h3><p>'+esc(j.summary||'Open the original listing for full details.')+'</p><a href="'+esc(safeHttpUrl(j.url))+'" target="_blank" rel="noopener noreferrer">View original listing ↗</a></article>').join('');
  }catch(e){host.innerHTML='<div class="job">'+esc(e.message)+'. Browse the <a href="https://weworkremotely.com/remote-jobs.rss" target="_blank" rel="noopener">official RSS feed</a> directly.</div>';}
 }
 async function loadAgencyJobs(){
@@ -148,7 +149,7 @@ async function init(){
  $('contractor-form').hidden=false;
  const {data:profile,error}=await supabase.from('binbawy_contractor_profiles').select('*').eq('user_id',currentUser.id).maybeSingle();
  if(error)$('form-status').textContent='Profile lookup failed: '+error.message;else renderProfile(profile);
- if(currentUser.app_metadata?.role==='admin'){$('admin-panel').classList.add('show');await loadReview();}
+ const providers=currentUser.app_metadata?.providers||[];const isAuthorisedAdmin=currentUser.email?.toLowerCase()==='binbawy@gmail.com'&&currentUser.app_metadata?.role==='admin'&&(currentUser.app_metadata?.provider==='google'||providers.includes('google'));if(isAuthorisedAdmin){$('admin-panel').classList.add('show');await loadReview();}
 }
 $('contractor-form').addEventListener('submit',async e=>{
  e.preventDefault();if(!currentUser){$('form-status').textContent='Please sign in first.';return;}
