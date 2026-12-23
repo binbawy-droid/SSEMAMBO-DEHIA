@@ -1,0 +1,28 @@
+name: Security diff guard
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "**/*.html"
+      - "**/*.js"
+      - "**/*.mjs"
+      - "**/*.cjs"
+      - ".github/scripts/security-diff-check.mjs"
+      - ".github/workflows/security-diff-guard.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-diff-guard:
+    name: Security diff guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request and base history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run added-code security checks
+        run: node .github/scripts/security-diff-check.mjs
