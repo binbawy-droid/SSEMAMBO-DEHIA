@@ -69,6 +69,12 @@
     .app-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.app-showcase-card{display:block;overflow:hidden;border:1px solid rgba(160,222,207,.16);border-radius:17px;background:#102a27;color:#eefbf6;text-decoration:none;transition:transform .3s,border-color .3s,box-shadow .3s}.app-showcase-card:hover{transform:translateY(-5px);border-color:rgba(63,235,198,.65);box-shadow:0 18px 38px rgba(0,0,0,.25)}.app-card-image{height:150px;position:relative;overflow:hidden;background:#173532}.app-card-image:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(3,17,16,.75),transparent 75%)}.app-card-image img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.app-showcase-card:hover .app-card-image img{transform:scale(1.07)}.app-card-image span{position:absolute;z-index:1;left:13px;bottom:12px;font-size:8px;font-weight:800;letter-spacing:.16em;color:#b9fff0}.app-card-copy{padding:17px}.app-card-copy h3{font-size:16px;font-weight:750;display:flex;justify-content:space-between;gap:10px}.app-card-copy h3 b{color:#43e5c2}.app-card-copy p{font-size:11px;line-height:1.7;color:#aac0b9;margin-top:8px;min-height:57px}.app-card-copy small{display:inline-block;margin-top:13px;font-size:8px;font-weight:800;letter-spacing:.16em;color:#62e9cb}
     @media(max-width:800px){.app-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-portfolio-heading{align-items:start;flex-direction:column}}@media(max-width:520px){.app-card-grid{grid-template-columns:1fr}.app-card-image{height:175px}.app-card-copy p{min-height:0}}
 
+  
+    .google-sign-in-btn,.google-sign-out-btn{border:1px solid rgba(180,220,211,.32);background:rgba(255,255,255,.05);color:#effbf7;padding:11px 13px;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .2s,border-color .2s}
+    .google-sign-in-btn:hover,.google-sign-out-btn:hover{background:rgba(39,224,189,.12);border-color:var(--teal)}
+    .google-user-state{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aee9d9;font-size:10px}
+    @media(max-width:760px){.google-sign-in-btn,.google-sign-out-btn{padding:9px 10px;font-size:8px}.google-user-state{display:none!important}}
+
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -89,6 +95,9 @@
         <a href="#orders-desk">Resources</a>
       </nav>
       <div class="nav-actions">
+        <button id="google-sign-in-btn" class="google-sign-in-btn" type="button">Continue with Google</button>
+        <span id="google-user-state" class="google-user-state" hidden></span>
+        <button id="google-sign-out-btn" class="google-sign-out-btn" type="button" hidden>Sign out</button>
         <a class="nav-quiet" href="mailto:binbawy@gmail.com">Contact</a>
         <a class="nav-cta" href="#order">Start a project <span>↗</span></a>
         <button id="mobile-nav-toggle" class="mobile-nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
@@ -774,5 +783,90 @@
     renderSocials();
     renderOrders();
   </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut,
+      setPersistence, browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDY2awadrIRknHHBs3tEKk4Uw2xTeZUGR4",
+      authDomain: "gen-lang-client-0737539464.firebaseapp.com",
+      projectId: "gen-lang-client-0737539464",
+      appId: "1:15017725459:web:791f4054c463e9d7cdf9e6",
+      storageBucket: "gen-lang-client-0737539464.firebasestorage.app",
+      messagingSenderId: "15017725459"
+    };
+    const app = initializeApp(firebaseConfig, "binbawy-public-web");
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+
+    const signInButton = document.getElementById("google-sign-in-btn");
+    const signOutButton = document.getElementById("google-sign-out-btn");
+    const userState = document.getElementById("google-user-state");
+    const toast = (message) => {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = message;
+      el.classList.remove("hidden");
+      window.setTimeout(() => el.classList.add("hidden"), 5000);
+    };
+
+    setPersistence(auth, browserLocalPersistence).catch((error) => {
+      console.error("Could not set Firebase session persistence:", error);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        signInButton.hidden = true;
+        userState.hidden = false;
+        userState.textContent = user.displayName || user.email || "Signed in";
+        userState.title = user.email || "";
+        signOutButton.hidden = false;
+      } else {
+        signInButton.hidden = false;
+        userState.hidden = true;
+        userState.textContent = "";
+        signOutButton.hidden = true;
+      }
+    });
+
+    signInButton.addEventListener("click", async () => {
+      signInButton.disabled = true;
+      signInButton.textContent = "Connecting…";
+      try {
+        await signInWithPopup(auth, provider);
+        toast("Google sign-in successful.");
+      } catch (error) {
+        console.error("Google sign-in failed:", error);
+        const code = error?.code || "";
+        const message = code === "auth/unauthorized-domain"
+          ? "This website domain is not yet authorized in Firebase Authentication."
+          : code === "auth/operation-not-allowed"
+            ? "Google sign-in must first be enabled in Firebase Authentication."
+            : code === "auth/popup-blocked"
+              ? "Your browser blocked the Google sign-in popup. Allow popups and retry."
+              : "Google sign-in could not be completed. Please retry.";
+        toast(message);
+      } finally {
+        signInButton.disabled = false;
+        signInButton.textContent = "Continue with Google";
+      }
+    });
+
+    signOutButton.addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+        toast("You have signed out.");
+      } catch (error) {
+        console.error("Sign-out failed:", error);
+        toast("Sign-out failed. Please retry.");
+      }
+    });
+  </script>
+
 </body>
 </html>
