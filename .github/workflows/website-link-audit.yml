@@ -1,0 +1,24 @@
+name: Website clickable-link audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "**/*.html"
+      - ".github/scripts/website-link-audit.mjs"
+      - ".github/workflows/website-link-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  link-audit:
+    name: Website clickable-link audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Validate internal links and section targets
+        run: node .github/scripts/website-link-audit.mjs
