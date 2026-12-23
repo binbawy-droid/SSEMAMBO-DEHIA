@@ -12,4 +12,7 @@
   <url><loc>https://binbawy-tech-ug.vercel.app/updates.html</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://binbawy-tech-ug.vercel.app/digital-skills-kampala.html</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://binbawy-tech-ug.vercel.app/apps/</loc><changefreq>weekly</changefreq><priority>0.95</priority></url>
+  <url><loc>https://binbawy-tech-ug.vercel.app/blog/</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://binbawy-tech-ug.vercel.app/open-source-audio/</loc><lastmod>2026-12-23</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://binbawy-tech-ug.vercel.app/studio/</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>
