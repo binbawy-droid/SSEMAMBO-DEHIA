@@ -1,4 +1,4 @@
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODEL_DEFAULT = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
 const SUPABASE_URL = "https://sfcricqrwzqzcegfktmc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_xidfw3k2Uo2JiiRwJGAHBw_M_fsGPxt";
 const recent = new Map();
@@ -65,10 +65,14 @@ export default async function handler(req, res) {
     if (["done", "cancelled", "in_progress"].includes(task.status)) return send(res, 409, { error: "This task cannot be started from its current status." });
     if (!task.assigned_agent_id) return send(res, 400, { error: "Assign a specialist agent before running this task." });
 
-    const agentRows = await rest("company_agents?id=eq." + encodeURIComponent(task.assigned_agent_id) + "&select=id,name,department,title,purpose,capabilities,status,autonomy_level,agency_source_path,agency_source_commit,agency_source_license", token);
+    const agentRows = await rest("company_agents?id=eq." + encodeURIComponent(task.assigned_agent_id) + "&select=id,name,department,title,purpose,capabilities,status,autonomy_level,model_provider,model_name,agency_source_path,agency_source_commit,agency_source_license", token);
     const agent = agentRows?.[0];
     if (!agent || agent.status !== "active") return send(res, 409, { error: "The assigned agent is not active." });
     if (task.requires_approval) return send(res, 409, { error: "This task is flagged for approval. Approve its action request before running." });
+    const provider = clean(agent.model_provider || "google", 40).toLowerCase();
+    if (provider !== "google") return send(res, 503, { error: "This agent is assigned to " + provider + ", but that provider is not connected to the runtime yet. Connect its server-side API key before running." });
+    const primaryModel = clean(agent.model_name || MODEL_DEFAULT, 100);
+    const fallbackModel = primaryModel === "gemini-4-neon" ? "gemini-4-hydrogen" : null;
 
     let agencyProfile = "";
     if (agent.agency_source_path && /^[a-z0-9-]+\\/[a-z0-9-]+\\.md$/i.test(agent.agency_source_path)
@@ -102,15 +106,22 @@ export default async function handler(req, res) {
       "Department: " + task.department + ". Priority: " + task.priority + ".",
       "Return a structured Markdown report with headings: Outcome, Work product, Acceptance checks, Risks and dependencies, Next action."
     ].join("\n");
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent", {
+    const callGemini = async model => fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.25, maxOutputTokens: 1400 } }),
-      signal: AbortSignal.timeout(35_000)
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.25, maxOutputTokens: 2400 } }),
+      signal: AbortSignal.timeout(45_000)
     });
+    let usedModel = primaryModel;
+    let response = await callGemini(primaryModel);
+    if (!response.ok && fallbackModel && [404, 429, 500, 502, 503, 504].includes(response.status)) {
+      console.warn("Primary model unavailable; falling back to", fallbackModel, "from", primaryModel);
+      usedModel = fallbackModel;
+      response = await callGemini(fallbackModel);
+    }
     if (!response.ok) {
       await rest("company_tasks?id=eq." + encodeURIComponent(taskId), token, "PATCH", { status: "blocked" });
-      return send(res, 502, { error: response.status === 429 ? "Gemini quota is busy. The task has been marked blocked; retry later." : "The AI agent could not complete this run." });
+      return send(res, 502, { error: response.status === 429 ? "Gemini quota is busy. The task has been marked blocked; retry later." : "The assigned AI model could not complete this run." });
     }
     const result = await response.json();
     const output = clean(result?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n"), 9000);
@@ -119,7 +130,7 @@ export default async function handler(req, res) {
     await rest("company_agent_runs", token, "POST", {
       task_id: taskId, agent_id: agent.id, status: "succeeded",
       input_summary: clean(task.title + " — " + task.description, 1200),
-      output_summary: output, model_provider: "google", model_name: MODEL,
+      output_summary: output, model_provider: provider, model_name: usedModel,
       tokens_input: Number(usage.promptTokenCount || 0), tokens_output: Number(usage.candidatesTokenCount || 0),
       started_at: new Date().toISOString(), finished_at: new Date().toISOString()
     });
@@ -127,9 +138,9 @@ export default async function handler(req, res) {
     await rest("company_events", token, "POST", {
       source: "agent_runtime", event_type: "agent_run_succeeded",
       title: agent.name + " completed a task run", summary: task.title, task_id: taskId,
-      metadata: { agent_slug: agent.name, model: MODEL }
+      metadata: { agent_slug: agent.name, provider, model: usedModel, requested_model: primaryModel }
     });
-    return send(res, 200, { success: true, agent: agent.name, model: MODEL, output });
+    return send(res, 200, { success: true, agent: agent.name, provider, model: usedModel, requested_model: primaryModel, output });
   } catch (error) {
     console.error("Command Centre agent run failed", error.message);
     return send(res, 500, { error: "Agent run failed. Check the task and try again." });
