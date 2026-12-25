@@ -37,6 +37,22 @@
 <div><h3>Builder applications</h3><div id="admin-applications" class="empty">Loading applications…</div></div>
 </div>
 <hr class="section-rule">
+<section class="panel" id="revenue-panel">
+ <div class="panel-head"><div><div class="eyebrow">Founder / admin view</div><h2>Sales & revenue</h2><p class="muted">Private Gumroad reporting. Buyer emails and license keys are never displayed here.</p></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="revenue-range" aria-label="Revenue date range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 12 months</option><option value="all">All available history</option></select><button class="btn" id="revenue-refresh" type="button">Refresh sales</button></div></div>
+ <div class="stats">
+  <div class="stat"><small>Gross sales</small><strong id="rev-gross">$0.00</strong></div>
+  <div class="stat"><small>Gumroad fees</small><strong id="rev-fees">$0.00</strong></div>
+  <div class="stat"><small>Estimated net</small><strong id="rev-net">$0.00</strong></div>
+  <div class="stat"><small>Paid orders</small><strong id="rev-orders">0</strong></div>
+ </div>
+ <div class="cards">
+  <div class="item"><h3>Top products</h3><div id="rev-products" class="empty">Waiting for sales data…</div></div>
+  <div class="item"><h3>Recent orders</h3><div id="rev-orders-list" class="empty">Waiting for sales data…</div></div>
+ </div>
+ <div class="notice" id="revenue-message" role="status" aria-live="polite">Sales data is visible only to the verified founder account.</div>
+</section>
+<hr class="section-rule">
 <h3>Create a job bounty</h3>
 <p class="muted">New listings are saved as drafts. Publish only after reviewing the scope, payout and applicant requirements. Application status changes update the portal only; contractor selection emails are not configured yet.</p>
 <form id="job-form" class="form-grid">
@@ -110,8 +126,37 @@ async function load(user){
    const mhtml=(mres.data||[]).map(m=>'<div class="row"><span><strong>'+esc(byId[m.project_id])+' · '+esc(m.title)+'</strong><br><span class="muted">'+esc(m.description||'')+' · Due '+esc(m.due_date||'TBC')+'</span></span><span class="tag">'+esc(m.status)+'</span></div>').join('');
    $('quotes').innerHTML=(qhtml||'<div class="empty">No quotes issued.</div>')+(mhtml||'<div class="empty">No milestones scheduled.</div>');
  }
- if(isAdmin)await loadAdmin(user);
+ if(isAdmin){await loadAdmin(user);await loadRevenue();}
 }
+async function loadRevenue(){
+ const message=$('revenue-message');message.textContent='Loading verified Gumroad sales…';
+ const range=$('revenue-range').value;
+ const params=new URLSearchParams({range});
+ try{
+  const {data:{session}}=await supabase.auth.getSession();
+  if(!session?.access_token)throw new Error('Your sign-in session expired. Sign in again.');
+  const response=await fetch('/api/admin-revenue?'+params.toString(),{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload.error||'Revenue data could not be loaded.');
+  const currency=payload.currency||'USD';
+  const fmt=n=>new Intl.NumberFormat('en-US',{style:'currency',currency}).format(Number(n||0));
+  $('rev-gross').textContent=fmt(payload.totals?.gross);
+  $('rev-fees').textContent=fmt(payload.totals?.fees);
+  $('rev-net').textContent=fmt(payload.totals?.net);
+  $('rev-orders').textContent=String(payload.totals?.orders||0);
+  const products=payload.products||[];
+  $('rev-products').innerHTML=products.length?products.map(p=>'<div class="row"><span><strong>'+esc(p.name)+'</strong><br><span class="muted">'+esc(p.orders)+' orders</span></span><strong>'+fmt(p.gross)+'</strong></div>').join(''):'<div class="empty">No paid product sales in this period.</div>';
+  const orders=payload.recent||[];
+  $('rev-orders-list').innerHTML=orders.length?orders.map(o=>'<div class="row"><span><strong>'+esc(o.product)+'</strong><br><span class="muted">'+esc(o.date)+' · '+esc(o.status)+'</span></span><strong>'+fmt(o.amount)+'</strong></div>').join(''):'<div class="empty">No recent orders in this period.</div>';
+  message.textContent='Last synced '+new Date(payload.generated_at).toLocaleString()+' · '+esc(payload.period_label||'Selected period')+'. Totals exclude refunded and charged-back orders.';
+ }catch(error){
+  message.textContent=error.message;
+  $('rev-products').innerHTML='<div class="empty">Revenue feed unavailable. Check the server-side Gumroad connection.</div>';
+  $('rev-orders-list').innerHTML='<div class="empty">No order details loaded.</div>';
+ }
+}
+$('revenue-refresh').addEventListener('click',loadRevenue);
+$('revenue-range').addEventListener('change',loadRevenue);
 async function loadAdmin(user){
  const [pr,ar,jr]=await Promise.all([
   supabase.from('binbawy_build_projects').select('id,title,status,progress_percent,estimated_delivery').order('created_at',{ascending:false}).limit(60),
