@@ -14,6 +14,7 @@ MODEL_MAP={
  "self-healing-archiver":("gemini","gemini-2.5-flash"),
  "critic-compliance":("groq","llama-3.3-70b-versatile"),
  "self-healing-archiver":("gemini","gemini-2.5-flash"),
+ "real-estate-scout":("groq","llama-3.3-70b-versatile"),
 }
 MAX_CALLS=int(os.getenv("MAX_MODEL_CALLS_PER_RUN","10"))
 MAX_TOKENS=min(int(os.getenv("MAX_MODEL_OUTPUT_TOKENS","900")),1200)

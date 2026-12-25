@@ -80,6 +80,17 @@ jobs:
                   if generated.exists():
                       shutil.move(str(generated),f"artifacts/agent_runs_failure_{index}.json")
           PY
+      - name: Install RSS parser for property intelligence
+        run: pip install --disable-pip-version-check feedparser
+      - name: Restore deduplication state for property news
+        uses: actions/cache@v4
+        with:
+          path: logs/seen_news_hashes.json
+          key: property-news-seen-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            property-news-seen-
+      - name: Run Property and News Scout
+        run: python agents/real_estate_broker.py
       - name: Build two-hour executive brief from GitHub and Sheets events
         run: python scripts/autopilot/executive_brief.py --events artifacts/events.jsonl --output artifacts/reports
       - name: Append deduplicated executive brief to operations ledger
