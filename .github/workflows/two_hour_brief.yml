@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: binbawy-two-hour-brief
@@ -50,6 +51,12 @@ jobs:
           PY
       - name: Install Google Drive and Sheets API dependencies
         run: pip install --disable-pip-version-check google-api-python-client google-auth
+      - name: Download recent GitHub artifacts and failed-job logs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: python scripts/autopilot/archive_github_artifacts.py
       - name: Build two-hour executive brief from GitHub and Sheets events
         run: python scripts/autopilot/executive_brief.py --events artifacts/events.jsonl --output artifacts/reports
       - name: Append deduplicated executive brief to operations ledger
