@@ -13,7 +13,6 @@ AGENTS = [
  {"id":"intent-router","name":"Intent Router Agent","squad":"Command & Reporting","model":"groq-llama-3.3-70b","trigger":"webhook, cron, manual","outputs":["route","normalized_event","risk_flags"]},
  {"id":"executive-briefer","name":"2-Hour Executive Briefer","squad":"Command & Reporting","model":"gemini-2.5-flash","trigger":"every 2 hours","outputs":["executive_brief","metrics","delivery_status"]},
  {"id":"re-speed-to-lead","name":"RE Speed-to-Lead Agent","squad":"Real Estate","model":"groq-llama-3.3-70b","trigger":"approved real-estate lead event","outputs":["lead_score","qualification_questions","reply_draft"]},
- {"id":"real-estate-scout","name":"Property & News Scout Agent","squad":"Real Estate","model":"groq-llama-3.3-70b","trigger":"every 30 minutes and before executive brief","outputs":["market_signals","public_listing_leads","buyer_matches","broker_outreach_drafts"]},
  {"id":"real-estate-scout","name":"Property & News Scout Agent","squad":"Real Estate","model":"groq-llama-3.3-70b","trigger":"every two hours","outputs":["market_signals","public_listing_leads","buyer_matches","broker_outreach_drafts"]},
  {"id":"re-viewing-crm","name":"RE Viewing & CRM Agent","squad":"Real Estate","model":"groq-llama-3.1-8b","trigger":"qualified lead","outputs":["crm_record","viewing_request","brochure_checklist"]},
  {"id":"shopify-support-cart","name":"Shopify Support & Cart Agent","squad":"E-Commerce","model":"groq-llama-3.3-70b","trigger":"Shopify order or abandoned checkout event","outputs":["support_triage","reply_draft","recovery_candidate"]},
