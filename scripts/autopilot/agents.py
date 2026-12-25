@@ -29,11 +29,17 @@ def route_event(event: dict[str, Any]) -> dict[str, Any]:
     kind = str(event.get("type", event.get("topic", "unknown"))).lower()
     mapping = {
         "real_estate.lead": ["re-speed-to-lead", "re-viewing-crm"],
+        "real_estate_lead": ["re-speed-to-lead", "re-viewing-crm"],
         "shopify.order": ["shopify-support-cart"],
+        "shopify_order": ["shopify-support-cart"],
         "shopify.abandoned_checkout": ["shopify-support-cart"],
+        "shopify_abandoned_checkout": ["shopify-support-cart"],
         "shopify.product": ["catalog-aeo"],
+        "product_update": ["catalog-aeo"],
         "kaggle.research": ["kaggle-automl"],
+        "kaggle_research": ["kaggle-automl"],
         "product.package": ["repo-packager"],
+        "product_package": ["repo-packager"],
         "cron.executive_brief": ["executive-briefer", "self-healing-archiver"],
         "workflow.failed": ["self-healing-archiver", "critic-compliance"],
     }
