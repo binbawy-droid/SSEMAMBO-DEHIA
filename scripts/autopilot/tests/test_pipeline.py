@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pipeline import build
+from scripts.autopilot.pipeline import build
 
 class PipelineTests(unittest.TestCase):
     def test_builds_synthetic_data_and_draft_catalogues(self):
