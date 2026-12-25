@@ -85,6 +85,10 @@ Division leads report through the Chief of Staff. Specialist assistants report t
 49. Cybersecurity Learning Specialist
 50. Learning Operations Manager
 
+## Agent capabilities and automation skills
+
+Every provisioned assistant has been assigned shared automation controls plus role-specific capability and skill-route tags in `company_agents.capabilities`. The complete 50-role matrix—missions, triggers, inputs, skill routes, outputs, KPIs, permission tiers, reusable workflows and rollout limits—is maintained in [`company/agent-capability-registry.md`](./agent-capability-registry.md). These tags describe routing intent; they do not independently grant connector credentials or external-action permissions. The current Gemini runner remains report-oriented until the scoped execution adapters and approval gates are implemented.
+
 ## Standard workflow
 
 1. Founder states an objective or creates a task.
