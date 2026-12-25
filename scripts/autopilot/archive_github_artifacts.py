@@ -48,7 +48,7 @@ def main():
     with urllib.request.urlopen(req,timeout=30) as response: runs=json.load(response).get("workflow_runs",[])
     base=Path("artifacts/upstream"); base.mkdir(parents=True,exist_ok=True)
     current=os.getenv("GITHUB_RUN_ID","")
-    downloaded=0; total=0; failed_logs=0
+    downloaded=0; total=0; failed_logs=0; failed_events=[]
     for run in runs:
         if str(run.get("id"))==current: continue
         try: updated=datetime.fromisoformat(str(run.get("updated_at","")).replace("Z","+00:00"))
@@ -80,11 +80,17 @@ def main():
                 try:
                     log=request_bytes(f"{API}/repos/{repo}/actions/jobs/{job['id']}/logs",token)
                     dest=base/run_id/"failed_logs"; dest.mkdir(parents=True,exist_ok=True)
-                    (dest/(str(job["id"])+".zip")).write_bytes(log)
+                    log_path=dest/(str(job["id"])+".zip")
+                    log_path.write_bytes(log)
                     failed_logs+=1; total+=len(log)
+                    failed_events.append({"run_id":run_id,"workflow":run.get("name",""),"run_url":run.get("html_url",""),"job_id":str(job["id"]),"job_name":job.get("name",""),"log_archive_path":str(log_path),"status":"failed"})
                 except Exception as exc:
+                    failed_events.append({"run_id":run_id,"workflow":run.get("name",""),"run_url":run.get("html_url",""),"job_id":str(job["id"]),"job_name":job.get("name",""),"status":"failed","log_download_error":type(exc).__name__})
                     print(json.dumps({"job_log":"skipped","error_type":type(exc).__name__}))
-    summary={"archived_upstream":True,"artifacts_downloaded":downloaded,"failed_job_logs_downloaded":failed_logs,"uncompressed_bytes":total,"window_hours":2}
+    failed_file=Path("artifacts")/"failed_workflow_events.jsonl"
+    with failed_file.open("w",encoding="utf-8") as handle:
+        for event in failed_events: handle.write(json.dumps(event)+"\n")
+    summary={"archived_upstream":True,"artifacts_downloaded":downloaded,"failed_job_logs_downloaded":failed_logs,"failed_events":len(failed_events),"uncompressed_bytes":total,"window_hours":2}
     (Path("artifacts")/"upstream_archive_summary.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(summary))
     return 0
