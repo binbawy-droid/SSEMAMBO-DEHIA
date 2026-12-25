@@ -1,0 +1,28 @@
+# BINBAWY 10-agent cloud workflow
+
+The repository contains ten narrowly scoped agent functions for event routing, reporting, real estate lead qualification, viewing/CRM preparation, Shopify support triage, product merchandising, Kaggle research, release packaging, compliance review and run archiving.
+
+## Current boundaries
+- The 10-agent registry and JSON interfaces are implemented; provider-backed autonomous reasoning is staged behind provider adapters and credentials.
+- Customer contact, refunds, publishing, price changes, competition submissions and production changes are approval-gated.
+- Kaggle discovery/validation is allowed; submissions require explicit founder approval and source/competition terms review.
+- Synthetic datasets must never be represented as real customer or business data.
+- The executive brief counts only sales events explicitly marked verified and excludes draft products and synthetic data.
+- Drive archiving requires a service-account key whose email has Editor access to the shared Autopilot_Company folder.
+- Email delivery uses a Gmail app password stored as a GitHub Actions secret. Never commit credentials.
+
+## One-time GitHub Actions secrets
+Set these in repository Settings → Secrets and variables → Actions:
+- DRIVE_SERVICE_ACCOUNT_JSON — full service-account JSON key, stored only as a secret.
+- DRIVE_AUTOPILOT_FOLDER_ID — folder ID for the existing Autopilot_Company folder.
+- GMAIL_SMTP_USER — binbawy@gmail.com.
+- GMAIL_APP_PASSWORD — Google App Password, not the normal account password.
+- EXECUTIVE_REPORT_TO — binbawy@gmail.com.
+- GEMINI_API_KEY and GROQ_API_KEY — optional until model-backed enrichment is enabled.
+- KAGGLE_USERNAME and KAGGLE_KEY — Kaggle CLI credentials.
+- GUMROAD_ACCESS_TOKEN — only if a server-side Gumroad API adapter is later enabled.
+
+The Drive service account must be granted Editor access to the Autopilot_Company folder. The workflow will skip Drive archiving and report the missing configuration rather than fail if the Drive secrets are absent. Email will be skipped when its secrets are absent.
+
+## Schedule and limitations
+The executive brief is scheduled every two hours (UTC cron; GitHub Actions can delay scheduled runs). It currently summarizes GitHub Actions workflow metadata and any structured events present in artifacts/events.jsonl. It does not yet have live Shopify, Gumroad or CRM event ingestion. It is not a guaranteed 24/7 service and GitHub Actions free-tier quotas apply.
