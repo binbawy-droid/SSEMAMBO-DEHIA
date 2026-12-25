@@ -18,8 +18,10 @@ Set these in repository Settings → Secrets and variables → Actions:
 - GMAIL_SMTP_USER — binbawy@gmail.com.
 - GMAIL_APP_PASSWORD — Google App Password, not the normal account password.
 - EXECUTIVE_REPORT_TO — binbawy@gmail.com.
-- GEMINI_API_KEY and GROQ_API_KEY — optional until model-backed enrichment is enabled.
-- KAGGLE_USERNAME and KAGGLE_KEY — Kaggle CLI credentials.
+- GEMINI_API_KEY and GROQ_API_KEY — provider credentials for model-backed agents.
+- AI_RUN_ENABLED — repository Actions variable; leave unset/false until approved provider quota testing.
+- MAX_MODEL_CALLS_PER_RUN — optional variable; defaults to 10.
+- KAGGLE_USERNAME and KAGGLE_KEY — Kaggle CLI credentials; when present, the pipeline performs read-only dataset/competition discovery.
 - GUMROAD_ACCESS_TOKEN — only if a server-side Gumroad API adapter is later enabled.
 
 The Drive service account must be granted Editor access to the Autopilot_Company folder. The workflow will skip Drive archiving and report the missing configuration rather than fail if the Drive secrets are absent. Email will be skipped when its secrets are absent.
