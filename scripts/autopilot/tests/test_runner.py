@@ -2,7 +2,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from runner import build_audit
+from scripts.autopilot.runner import build_audit
 
 class AuditTests(unittest.TestCase):
     def test_never_enables_external_actions(self):
