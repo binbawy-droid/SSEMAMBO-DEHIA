@@ -22,6 +22,7 @@ jobs:
       EXECUTIVE_REPORT_TO: ${{ secrets.EXECUTIVE_REPORT_TO }}
       DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.DRIVE_SERVICE_ACCOUNT_JSON }}
       DRIVE_AUTOPILOT_FOLDER_ID: ${{ secrets.DRIVE_AUTOPILOT_FOLDER_ID }}
+      OPS_SPREADSHEET_ID: ${{ secrets.OPS_SPREADSHEET_ID }}
       DRIVE_BATCH_NAME: "Batch-${{ github.run_id }}-${{ github.run_attempt }}"
     steps:
       - uses: actions/checkout@v4
@@ -47,10 +48,12 @@ jobs:
           with open("artifacts/events.jsonl","w",encoding="utf-8") as f:
               for row in rows: f.write(json.dumps(row)+"\n")
           PY
-      - name: Build two-hour executive brief
-        run: python scripts/autopilot/executive_brief.py --events artifacts/events.jsonl --output artifacts/reports
-      - name: Install Google Drive archive dependencies
+      - name: Install Google Drive and Sheets API dependencies
         run: pip install --disable-pip-version-check google-api-python-client google-auth
+      - name: Build two-hour executive brief from GitHub and Sheets events
+        run: python scripts/autopilot/executive_brief.py --events artifacts/events.jsonl --output artifacts/reports
+      - name: Append deduplicated executive brief to operations ledger
+        run: python scripts/autopilot/sheets_ledger.py
       - name: Archive all report artifacts to Google Drive
         run: python scripts/autopilot/archive_drive.py
       - name: Email executive brief with archive link
