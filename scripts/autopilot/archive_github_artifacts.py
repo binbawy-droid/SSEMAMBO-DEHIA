@@ -1,6 +1,6 @@
 """Download recent GitHub Actions artifacts and failed-job logs for Drive archiving."""
 from __future__ import annotations
-import io, json, os, urllib.request, zipfile
+import io, json, os, re, urllib.request, zipfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -65,7 +65,8 @@ def main():
             if not aid.isdigit(): continue
             try:
                 data=request_bytes(f"{API}/repos/{repo}/actions/artifacts/{aid}/zip",token)
-                dest=base/run_id/str(artifact.get("name","artifact"))
+                artifact_name=re.sub(r"[^A-Za-z0-9_-]+","_",str(artifact.get("name","artifact")))[:80] or "artifact"
+                dest=base/run_id/artifact_name
                 used=safe_extract(data,dest,MAX_TOTAL-total)
                 if used:
                     downloaded+=1; total+=used
