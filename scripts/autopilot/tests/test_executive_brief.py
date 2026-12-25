@@ -1,4 +1,5 @@
 import unittest
+import json
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import tempfile
@@ -19,7 +20,7 @@ class ExecutiveBriefTests(unittest.TestCase):
         now=datetime.now(timezone.utc)
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp)/"events.jsonl"
-            p.write_text('{"timestamp":"2020-01-01T00:00:00+00:00"}\n'+
-                         '{"timestamp":"'+now.isoformat()+'"}\n',encoding="utf-8")
+            rows=[{"timestamp":"2020-01-01T00:00:00+00:00"},{"timestamp":now.isoformat()}]
+            p.write_text("\n".join(json.dumps(x) for x in rows)+"\n",encoding="utf-8")
             self.assertEqual(len(collect(p,now-timedelta(hours=2))),1)
 if __name__=="__main__": unittest.main()
