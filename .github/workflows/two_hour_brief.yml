@@ -61,6 +61,25 @@ jobs:
           GH_REPOSITORY: ${{ github.repository }}
           GITHUB_RUN_ID: ${{ github.run_id }}
         run: python scripts/autopilot/archive_github_artifacts.py
+      - name: Run self-healing review for failed workflow jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json, os, shutil, subprocess
+          from pathlib import Path
+          source=Path("artifacts/failed_workflow_events.jsonl")
+          if source.exists():
+              for index,line in enumerate(source.read_text(encoding="utf-8").splitlines(),1):
+                  if not line.strip(): continue
+                  env=os.environ.copy()
+                  env["EVENT_TYPE"]="workflow.failed"
+                  env["EVENT_PAYLOAD"]=line
+                  subprocess.run(["python","scripts/autopilot/event_runner.py"],env=env,check=True)
+                  generated=Path("artifacts/agent_runs.json")
+                  if generated.exists():
+                      shutil.move(str(generated),f"artifacts/agent_runs_failure_{index}.json")
+          PY
       - name: Build two-hour executive brief from GitHub and Sheets events
         run: python scripts/autopilot/executive_brief.py --events artifacts/events.jsonl --output artifacts/reports
       - name: Append deduplicated executive brief to operations ledger
