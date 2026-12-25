@@ -1,3 +1,4 @@
+"""Regression tests for generated dataset and storefront draft outputs."""
 import csv
 import json
 import tempfile
