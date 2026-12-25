@@ -69,6 +69,20 @@
   <div id="cloud-pipeline-runs" class="empty">Loading cloud pipeline runs…</div>
   <p class="command-meta">Generated outputs are attached to successful workflow runs as 30-day artifacts. Listings remain drafts and datasets are synthetic until a licensed source connector is enabled.</p>
  </div>
+ <div class="command-card command-section" id="executive-voice-brain">
+  <div class="panel-head"><div><div class="eyebrow">Founder intelligence · Gemini Live</div><h3>Executive Voice Brain</h3><p class="command-meta">Ask what the company has completed, what is running, what is blocked and what needs your decision. Live speech-to-speech; no audio recording is saved.</p></div><span class="command-pill" id="voice-status">Voice offline</span></div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+   <button class="btn" id="voice-start" type="button">Start voice session</button>
+   <button class="btn alt" id="voice-stop" type="button" disabled>End session</button>
+   <button class="btn alt" id="voice-refresh-context" type="button">Refresh company data</button>
+  </div>
+  <div class="command-notice" id="voice-notice" role="status" aria-live="polite">Ready when you are. Microphone access is requested only after you start a session.</div>
+  <div class="command-card" style="margin-top:12px;background:var(--paper)">
+   <div class="meta"><span>Conversation transcript</span><span id="voice-context-time">Company context not loaded</span></div>
+   <div id="voice-transcript" aria-live="polite" style="min-height:64px;max-height:230px;overflow:auto;font-size:13px;white-space:pre-wrap;color:var(--ink)">Your spoken questions and the assistant's transcript will appear here during this session.</div>
+  </div>
+  <p class="command-meta">Company archive: <a href="https://drive.google.com/drive/folders/14m_ZIh33zMBO2a8oC9bYFCfngFULVm1j" target="_blank" rel="noopener noreferrer">Google Drive ↗</a> · <a href="https://docs.google.com/spreadsheets/d/1Sd1QqdOczO0gCSYmq7h7aQ8I-rrq19X62WfFxk1QTAE/edit" target="_blank" rel="noopener noreferrer">Operations ledger ↗</a>. The assistant reports verified records and flags missing data; it cannot approve actions or trigger payments, publishing or customer outreach.</p>
+ </div>
  <div class="command-card command-section" id="ten-agent-ops">
   <div class="panel-head"><div><h3>10-agent execution squad</h3><p class="command-meta">Specialist workflows, model routing and operational controls.</p></div><a class="tag" href="https://github.com/binbawy-droid/SSEMAMBO-DEHIA/blob/feat/binbawy-10-agent-two-hour-autopilot/company/ten-agent-cloud-workflow.md" target="_blank" rel="noopener noreferrer">Agent blueprint ↗</a></div>
   <div class="command-grid">
@@ -184,6 +198,91 @@ async function loadCloudPipeline(){
   host.innerHTML=runs.length?runs.map(r=>'<div class="command-row"><span><strong>'+esc(r.display_title||r.name)+'</strong><div class="command-meta">'+esc(r.event)+' · '+esc(r.head_branch)+' · '+new Date(r.created_at).toLocaleString()+'</div></span><span class="command-actions"><span class="command-pill">'+esc(r.status==='completed'?(r.conclusion||'completed'):r.status)+'</span><a class="tag" href="'+esc(safeHttpsUrl(r.html_url))+'" target="_blank" rel="noopener noreferrer">Run details ↗</a></span></div>').join(''):'<div class="empty">No cloud pipeline runs found yet. The first run starts when GitHub Actions accepts the pull-request workflow.</div>';
  }catch(error){host.innerHTML='<div class="empty">'+esc(error.message)+'</div>';}
 }
+let voiceSocket=null,voiceStream=null,voiceAudioContext=null,voiceProcessor=null,voiceSource=null,voicePlaybackTime=0,voiceActive=false,voiceSetupReady=false,voiceContextCache=null;
+function voiceSetStatus(text){$('voice-status').textContent=text;}
+function voiceAppendTranscript(label,text){if(!text)return;const host=$('voice-transcript');if(host.textContent.startsWith('Your spoken questions'))host.textContent='';host.textContent+=(host.textContent?'\\n\\n':'')+label+': '+text;host.scrollTop=host.scrollHeight;}
+function voiceBase64Bytes(value){const raw=atob(value);const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return bytes;}
+function voiceFloatToPcm16(input,sourceRate,targetRate=16000){const ratio=sourceRate/targetRate;const length=Math.floor(input.length/ratio);const output=new Int16Array(length);for(let i=0;i<length;i++){const start=Math.floor(i*ratio),end=Math.min(Math.floor((i+1)*ratio),input.length);let sum=0;for(let j=start;j<end;j++)sum+=input[j];const sample=Math.max(-1,Math.min(1,sum/Math.max(1,end-start)));output[i]=sample<0?sample*32768:sample*32767;}return output;}
+function voiceBytesToBase64(bytes){let binary='';const chunk=0x8000;for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,i+chunk));return btoa(binary);}
+function voicePlayPcm(base64,mime){if(!voiceAudioContext)return;const bytes=voiceBase64Bytes(base64);const pcm=new Int16Array(bytes.buffer,bytes.byteOffset,Math.floor(bytes.byteLength/2));const rate=Number((mime.match(/rate=(\\d+)/i)||[])[1]||24000);const buffer=voiceAudioContext.createBuffer(1,pcm.length,rate);const channel=buffer.getChannelData(0);for(let i=0;i<pcm.length;i++)channel[i]=pcm[i]/32768;const source=voiceAudioContext.createBufferSource();source.buffer=buffer;source.connect(voiceAudioContext.destination);const when=Math.max(voiceAudioContext.currentTime+0.03,voicePlaybackTime);source.start(when);voicePlaybackTime=when+buffer.duration;}
+async function loadVoiceContext(){
+ const [agents,tasks,approvals,projects,events]=await Promise.all([
+  supabase.from('company_agents').select('name,title,division,department,status,model_provider,model_name').order('name').limit(80),
+  supabase.from('company_tasks').select('title,description,department,status,priority,requires_approval,created_at,result_summary').order('created_at',{ascending:false}).limit(35),
+  supabase.from('company_approvals').select('title,action_type,details,status,created_at').eq('status','pending').order('created_at',{ascending:false}).limit(20),
+  supabase.from('company_projects').select('name,status,owner_department,repository_url,production_url').order('name').limit(40),
+  supabase.from('company_events').select('source,event_type,title,summary,occurred_at,external_url').order('occurred_at',{ascending:false}).limit(30)
+ ]);
+ const data={generated_at:new Date().toISOString(),agents:agents.data||[],tasks:tasks.data||[],pending_approvals:approvals.data||[],projects:projects.data||[],recent_events:events.data||[],drive_archive:'Autopilot_Company Google Drive folder; executive briefs, datasets, digital products, ecommerce, Kaggle and run logs',drive_url:'https://drive.google.com/drive/folders/14m_ZIh33zMBO2a8oC9bYFCfngFULVm1j',ledger_url:'https://docs.google.com/spreadsheets/d/1Sd1QqdOczO0gCSYmq7h7aQ8I-rrq19X62WfFxk1QTAE/edit',limitations:['Only data present in the company operations database is treated as confirmed.','Do not infer revenue from draft products or unverified sales.','Do not claim a task is completed unless its status or event record confirms it.','Never expose customer personal data or credentials.','Never approve or execute payments, refunds, publishing, customer messages, deployments or external commitments.']};
+ const errors=[agents,tasks,approvals,projects,events].filter(x=>x.error);
+ if(errors.length)throw new Error('Company data query failed: '+errors[0].error.message);
+ voiceContextCache=data;$('voice-context-time').textContent='Data refreshed '+new Date(data.generated_at).toLocaleTimeString();
+ return data;
+}
+async function startExecutiveVoice(){
+ if(voiceActive)return;
+ const start=$('voice-start'),stop=$('voice-stop');
+ start.disabled=true;$('voice-notice').textContent='Loading company operations data and preparing a secure Gemini session…';
+ try{
+  const context=await loadVoiceContext();
+  const {data:{session}}=await supabase.auth.getSession();
+  if(!session?.access_token)throw new Error('Founder session expired. Sign in again.');
+  const tokenResponse=await fetch('/api/gemini-live-token',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:'{}',cache:'no-store'});
+  const tokenPayload=await tokenResponse.json().catch(()=>({}));
+  if(!tokenResponse.ok)throw new Error(tokenPayload.error||'Gemini Live token could not be issued.');
+  voiceAudioContext=new (window.AudioContext||window.webkitAudioContext)();
+  await voiceAudioContext.resume();
+  voiceSocket=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token='+encodeURIComponent(tokenPayload.token));
+  voiceSocket.onopen=()=>{
+   const instruction='You are the BINBAWY TECH UG Executive Voice Brain, speaking directly to the founder and verified administrator. Speak concise, factual briefings in clear English. You are the company operations analyst, not a generic chatbot. Answer questions about work completed, agents, tasks, projects, blockers, approvals, recent events and where records are archived using ONLY the supplied company context. Distinguish completed, in-progress, blocked, pending and unverified work. Give short spoken summaries first, then offer a few relevant details. If a requested fact is absent, say it is not recorded and identify the data source that is missing. Do not fabricate revenue, sales, task completion, property listings or deployment status. Never request or repeat API keys, passwords, personal customer data or private contact details. You may explain pending approvals but cannot approve, publish, send messages, transfer funds, refund, change prices, deploy production or run an agent. Direct the founder to the dashboard for approval actions. Google Drive is the company archive; provide its location when asked.';
+   voiceSocket.send(JSON.stringify({setup:{model:'models/gemini-3.8-live',generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}},systemInstruction:{parts:[{text:instruction+'\\n\\nCURRENT COMPANY OPERATIONS CONTEXT (refreshed for this session):\\n'+JSON.stringify(context)}]},inputAudioTranscription:{},outputAudioTranscription:{},sessionResumption:{}}}));
+  };
+  voiceSocket.onmessage=async(event)=>{
+   let raw=event.data;if(raw instanceof Blob)raw=await raw.text();
+   try{const msg=JSON.parse(raw);
+    if(msg.setupComplete){voiceSetupReady=true;voiceSetStatus('Connected · listening');$('voice-notice').textContent='Voice session active. Ask about completed work, agent activity, pending approvals, blockers or company records.';voiceActive=true;stop.disabled=false;start.textContent='Voice session active';await beginVoiceMicrophone();}
+    const server=msg.serverContent||{};
+    if(server.inputTranscription?.text)voiceAppendTranscript('You',server.inputTranscription.text);
+    if(server.outputTranscription?.text)voiceAppendTranscript('Executive Brain',server.outputTranscription.text);
+    if(server.interrupted){voicePlaybackTime=voiceAudioContext?.currentTime||0;}
+    for(const part of (server.modelTurn?.parts||[])){if(part.inlineData?.mimeType?.startsWith('audio/pcm'))voicePlayPcm(part.inlineData.data,part.inlineData.mimeType);}
+    if(msg.goAway){$('voice-notice').textContent='Gemini is closing this voice session. End and restart to continue.';voiceSetStatus('Session ending');}
+    if(msg.sessionResumptionUpdate?.newHandle){/* Resumption is not enabled across fresh one-use tokens; a new session is requested when needed. */}
+   }catch(error){console.warn('Voice message parse failed',error);}
+  };
+  voiceSocket.onerror=()=>{$('voice-notice').textContent='Gemini voice connection failed. Check API key, Live model access and network permissions.';voiceSetStatus('Connection error');stopExecutiveVoice();};
+  voiceSocket.onclose=()=>{if(voiceActive)stopExecutiveVoice();};
+ }catch(error){$('voice-notice').textContent=error.message;voiceSetStatus('Voice unavailable');await stopExecutiveVoice();}
+ finally{start.disabled=voiceActive; }
+}
+async function beginVoiceMicrophone(){
+ voiceStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+ const inputContext=voiceAudioContext;
+ voiceSource=inputContext.createMediaStreamSource(voiceStream);
+ voiceProcessor=inputContext.createScriptProcessor(4096,1,1);
+ voiceProcessor.onaudioprocess=(event)=>{
+  if(!voiceSocket||voiceSocket.readyState!==WebSocket.OPEN||!voiceSetupReady)return;
+  const pcm=voiceFloatToPcm16(event.inputBuffer.getChannelData(0),inputContext.sampleRate,16000);
+  voiceSocket.send(JSON.stringify({realtimeInput:{audio:{mimeType:'audio/pcm;rate=16000',data:voiceBytesToBase64(new Uint8Array(pcm.buffer))}}}));
+ };
+ voiceSource.connect(voiceProcessor);voiceProcessor.connect(inputContext.destination);
+}
+async function stopExecutiveVoice(){
+ voiceActive=false;voiceSetupReady=false;
+ try{voiceProcessor?.disconnect();voiceSource?.disconnect();}catch{}
+ voiceProcessor=null;voiceSource=null;
+ if(voiceStream){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null;}
+ if(voiceSocket){const socket=voiceSocket;voiceSocket=null;try{socket.close(1000,'Founder ended voice session');}catch{}}
+ if(voiceAudioContext){try{await voiceAudioContext.close();}catch{}voiceAudioContext=null;}
+ voicePlaybackTime=0;$('voice-start').disabled=false;$('voice-start').textContent='Start voice session';$('voice-stop').disabled=true;voiceSetStatus('Voice offline');
+}
+function initialiseVoiceBrain(){
+ if(!$('voice-start'))return;
+ $('voice-start').addEventListener('click',startExecutiveVoice);
+ $('voice-stop').addEventListener('click',stopExecutiveVoice);
+ $('voice-refresh-context').addEventListener('click',async()=>{try{await loadVoiceContext();$('voice-notice').textContent='Company context refreshed. Start a new voice session to use the updated snapshot.';}catch(error){$('voice-notice').textContent=error.message;}});
+ window.addEventListener('beforeunload',()=>{if(voiceSocket)voiceSocket.close();if(voiceStream)voiceStream.getTracks().forEach(t=>t.stop());});
+}
 async function loadCommandCentre(){
  const [ar,pr,tr,apr,ir,er]=await Promise.all([
   supabase.from('company_agents').select('id,slug,name,department,division,title,purpose,status,autonomy_level,model_provider,model_name,agency_source_path,capabilities').order('division').order('name'),
@@ -222,7 +321,7 @@ async function loadCommandCentre(){
 }
 $('cc-task-form').addEventListener('submit',async e=>{e.preventDefault();const {data:{user}}=await supabase.auth.getUser();if(user?.app_metadata?.role!=='admin')return;const fd=new FormData(e.currentTarget);const title=String(fd.get('title')).trim();const needsApproval=String(fd.get('requires_approval'))==='true';const payload={title,description:String(fd.get('description')||'').trim()||null,department:String(fd.get('department')),assigned_agent_id:String(fd.get('agent_id')||'')||null,project_id:String(fd.get('project_id')||'')||null,priority:String(fd.get('priority')),requires_approval:needsApproval,status:needsApproval?'backlog':(fd.get('agent_id')?'assigned':'backlog')};const {data,error}=await supabase.from('company_tasks').insert(payload).select('id').single();$('cc-task-message').textContent=error?'Task was not saved: '+error.message:'Task created'+(needsApproval?' and sent to the approval queue.':'.');if(error)return;if(needsApproval){await supabase.from('company_approvals').insert({task_id:data.id,action_type:'agent_task_execution',title:'Approve agent task: '+title,details:'Review the task brief before authorising the agent run.',payload:{department:payload.department,priority:payload.priority},requested_by:user.id});}await supabase.from('company_events').insert({source:'command_centre',event_type:'task_created',title:'New company task created',summary:title,task_id:data.id});e.currentTarget.reset();await loadCommandCentre();});
 
- if(isAdmin){await loadAdmin(user);await loadRevenue();await loadCommandCentre();await loadCloudPipeline();$('cloud-pipeline-refresh').addEventListener('click',loadCloudPipeline);}
+ if(isAdmin){initialiseVoiceBrain();await loadAdmin(user);await loadRevenue();await loadCommandCentre();await loadCloudPipeline();$('cloud-pipeline-refresh').addEventListener('click',loadCloudPipeline);}
 }
 async function loadRevenue(){
  const message=$('revenue-message');message.textContent='Loading verified Gumroad sales…';
