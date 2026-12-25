@@ -15,6 +15,7 @@ The repository contains ten narrowly scoped agent functions for event routing, r
 Set these in repository Settings → Secrets and variables → Actions:
 - DRIVE_SERVICE_ACCOUNT_JSON — full service-account JSON key, stored only as a secret.
 - DRIVE_AUTOPILOT_FOLDER_ID — folder ID for the existing Autopilot_Company folder.
+- OPS_SPREADSHEET_ID — ID of the BINBAWY Autopilot Operations Ledger in the same Drive folder.
 - GMAIL_SMTP_USER — binbawy@gmail.com.
 - GMAIL_APP_PASSWORD — Google App Password, not the normal account password.
 - EXECUTIVE_REPORT_TO — binbawy@gmail.com.
@@ -27,4 +28,4 @@ Set these in repository Settings → Secrets and variables → Actions:
 The Drive service account must be granted Editor access to the Autopilot_Company folder. The workflow will skip Drive archiving and report the missing configuration rather than fail if the Drive secrets are absent. Email will be skipped when its secrets are absent.
 
 ## Schedule and limitations
-The executive brief is scheduled every two hours (UTC cron; GitHub Actions can delay scheduled runs). It currently summarizes GitHub Actions workflow metadata and any structured events present in artifacts/events.jsonl. The main workflow accepts repository_dispatch event types for real-estate leads, Shopify orders/abandoned checkouts, product updates, Kaggle research and product packaging. The event router redacts direct contact identifiers before any model call. Live Shopify event delivery still requires a connected Shopify app and webhook source; Gumroad revenue ingestion is not yet wired into GitHub Actions. It is not a guaranteed 24/7 service and GitHub Actions free-tier quotas apply.
+The executive brief is scheduled every two hours (UTC cron; GitHub Actions can delay scheduled runs). It summarizes GitHub Actions workflow metadata, structured event JSONL and Google Sheets ledger rows from the last two hours. Each run appends a deduplicated operations summary row to the ledger when the spreadsheet and service-account secrets are available. The main workflow accepts repository_dispatch event types for real-estate leads, Shopify orders/abandoned checkouts, product updates, Kaggle research and product packaging. The event router redacts direct contact identifiers before any model call. Live Shopify event delivery still requires a connected Shopify app and webhook source; Gumroad revenue ingestion is not yet wired into GitHub Actions. It is not a guaranteed 24/7 service and GitHub Actions free-tier quotas apply.
