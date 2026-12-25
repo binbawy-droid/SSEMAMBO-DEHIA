@@ -53,6 +53,8 @@ jobs:
         run: pip install --disable-pip-version-check google-api-python-client google-auth
       - name: Archive all report artifacts to Google Drive
         run: python scripts/autopilot/archive_drive.py
+      - name: Email executive brief with archive link
+        run: python scripts/autopilot/deliver_brief.py
       - name: Upload GitHub fallback artifacts
         uses: actions/upload-artifact@v4
         with:
