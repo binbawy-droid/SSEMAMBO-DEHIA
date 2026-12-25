@@ -67,9 +67,9 @@ def package_release(files: list[str], product_name: str) -> dict[str, Any]:
     return {"agent":"repo-packager","product_name":product_name,"file_count":len(files),"files":files,"qa_status":"REQUIRED","license_review":"REQUIRED","gumroad_status":"DRAFT_NOT_CREATED"}
 
 SECRET_PATTERNS = [
- re.compile(r"(?i)(api[_-]?key|secret|token|password)\\s*[:=]\\s*['\"]?([A-Za-z0-9_\\-]{16,})"),
+ re.compile(r"(?i)(api[_-]?key|secret|token|password)\\s*[:=]\\s*['\"]?([A-Za-z0-9_-]{16,})"),
  re.compile(r"gh[pousr]_[A-Za-z0-9]{30,}"),
- re.compile(r"AIza[0-9A-Za-z_\\-]{30,}"),
+ re.compile(r"AIza[0-9A-Za-z_-]{30,}"),
 ]
 def critic_scan(text: str, action: str = "internal") -> dict[str, Any]:
     findings=[]
