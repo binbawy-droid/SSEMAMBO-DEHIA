@@ -2,8 +2,8 @@ import unittest
 from scripts.autopilot.agents import route_event, score_real_estate_lead, critic_scan, merchandiser_draft, AGENTS
 
 class AgentTests(unittest.TestCase):
-    def test_ten_agents_registered(self):
-        self.assertEqual(len(AGENTS),10)
+    def test_eleven_agents_registered(self):
+        self.assertEqual(len(AGENTS),11)
     def test_router(self):
         self.assertEqual(route_event({"type":"shopify.order"})["route"],["shopify-support-cart"])
         self.assertEqual(route_event({"type":"shopify_order"})["route"],["shopify-support-cart"])
