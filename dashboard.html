@@ -251,7 +251,7 @@ $('job-form').addEventListener('submit',async e=>{
 });
 $('sign-out').addEventListener('click',async()=>{await supabase.auth.signOut();location.href='/';});
 const {data:{session},error}=await supabase.auth.getSession();
-if(error||!session?.user){location.replace('/?signin=required&next=%2Fdashboard.html');}
+if(error||!session?.user){location.replace('/owner/');}
 else await load(session.user);
 supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')location.replace('/');});
 </script>
