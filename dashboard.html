@@ -19,7 +19,7 @@
 </style>
 </head>
 <body>
-<header class="shell top"><a class="brand" href="/">BINBAWY TECH UG<small>CLIENT & BUILD COMMAND CENTER</small></a><div class="top-actions"><a class="btn alt" href="/#jobs">Open opportunities</a><a class="btn alt" href="/#client-build-panel">Submit a build</a><button class="btn" id="sign-out" type="button">Sign out</button></div></header>
+<header class="shell top"><a class="brand" href="/">BINBAWY TECH UG<small>PRIVATE OWNER COMMAND CENTRE</small></a><div class="top-actions"><a class="btn alt" href="/#jobs">Open opportunities</a><a class="btn alt" href="/#client-build-panel">Submit a build</a><button class="btn" id="sign-out" type="button">Sign out</button></div></header>
 <main class="shell">
 <section class="hero"><div><div class="eyebrow">Private workspace</div><h1 id="welcome">Build & Automation Command Center</h1><p class="muted" id="role-note">Your projects and applications in one place.</p></div><a class="btn" href="/#client-build-panel">+ New build request</a></section>
 <div id="loading" class="empty">Checking your secure sign-in session…</div>
@@ -99,7 +99,7 @@
 </section>
 </div>
 </main>
-<footer class="shell foot"><span>© <span id="year"></span> BINBAWY TECH UG · Ssemambo Dehia</span><a href="/">Return to main website</a></footer>
+<footer class="shell foot"><span>© <span id="year"></span> BINBAWY TECH UG · Ssemambo Dehia</span><a href="/">Return to public website</a></footer>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';
 const supabase=createClient('https://sfcricqrwzqzcegfktmc.supabase.co','sb_publishable_xidfw3k2Uo2JiiRwJGAHBw_M_fsGPxt',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -112,9 +112,10 @@ function empty(host,msg){$(host).innerHTML='<div class="empty">'+esc(msg)+'</div
 async function load(user){
  const providers=user.app_metadata?.providers||[];
  const isAdmin=user.email?.toLowerCase()==='binbawy@gmail.com'&&user.app_metadata?.role==='admin'&&(providers.includes('google')||user.app_metadata?.provider==='google');
- const name=user.user_metadata?.full_name||user.email?.split('@')[0]||'there';
+ if(!isAdmin){await supabase.auth.signOut();location.replace('/?owner_access=restricted');return;}
+ const name=user.user_metadata?.full_name||user.email?.split('@')[0]||'Founder';
  $('welcome').textContent='Welcome, '+name;
- $('role-note').textContent=isAdmin?'Founder view: client builds, job applications and publishing controls.':'Your private project records, quotes, milestones and job applications.';
+ $('role-note').textContent=isAdmin?'Founder workspace: company-wide operations, agent workforce, projects, approvals and revenue.':'Your private project records, quotes, milestones and job applications.';
  $('admin').classList.toggle('hidden',!isAdmin);
  $('loading').classList.add('hidden');$('dashboard').classList.remove('hidden');
  const [projectsRes,appsRes,jobsRes]=await Promise.all([
