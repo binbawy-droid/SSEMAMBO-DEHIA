@@ -1,23 +1,29 @@
 # BINBAWY Cloud Autopilot — rollout notes
 
-This workflow is the shared cloud entry point for the existing BINBAWY TECH UG operating system. It is an additive foundation, not a second company dashboard or a replacement for the existing Supabase agent registry.
+This workflow is the shared cloud entry point for the existing BINBAWY TECH UG operating system. It is additive and uses the existing Supabase agent registry and Command Centre.
 
-## Current stage: safe cloud audit
+## Enabled in this branch
 
-- Runs on a six-hour GitHub Actions schedule, manual dispatch, and relevant workflow/script pushes.
-- Runs standard-library tests.
-- Checks whether the expected Groq, Gemini, Kaggle and Gumroad credentials are present without printing their values.
-- Uploads a 30-day JSON audit artifact.
-- Uses read-only repository permissions.
-- Does not submit Kaggle entries, publish storefront products, change production, send messages, or perform financial actions.
+- Pull-request, manual, six-hour scheduled and relevant main-branch push triggers.
+- Python standard-library unit tests.
+- Reproducible synthetic e-commerce datasets: products, customers, orders and product-level performance.
+- Digital-product catalogue drafts and e-commerce listing drafts.
+- A manifest with record counts, synthetic-data declaration and commercial-use safety checks.
+- Secret-presence audit for Groq, Gemini, Kaggle and Gumroad; values are never printed.
+- GitHub Actions artifacts retained for 30 days.
 
-## Planned stages
+## Current output limits
 
-1. Provider adapters: Groq for fast classification/critic tasks; Gemini for deeper code and repository review. Provider health, rate limits and fallback behavior must be tested at runtime.
-2. Kaggle adapter: competition discovery and notebook dispatch first; submissions only after rules, schema, QA and explicit approval checks.
-3. Product QA: tests, dependency/license review, secret scanning, reproducible build and documentation checks.
-4. Self-healing: diagnose failed Actions jobs, prepare a patch on an isolated branch, run tests, and open a pull request. Never auto-merge or deploy.
-5. Commerce: prepare Gumroad/Shopify drafts and reconcile verified transaction exports/webhooks. Publishing and financial actions remain approval-gated.
+The pipeline generates synthetic demonstration data only. It does not collect Kaggle datasets, call a model, create finished downloadable products, verify physical inventory, upload products to Gumroad/Shopify, message customers, submit competitions or publish public listings. Digital product rows are outlines and require real content, QA and rights review. E-commerce rows are sample listings and must not be mistaken for real inventory.
+
+## Next integrations
+
+1. Connect a scoped cloud model adapter for market research, product-content enrichment and dataset documentation; enforce token/cost limits and redact secrets.
+2. Add a Kaggle adapter for public dataset/competition discovery and licensed data ingestion. Validate each dataset and competition's terms before reuse.
+3. Package finished digital assets with tests, documentation, previews, versioning and license metadata.
+4. Add read-only Gumroad/Shopify catalogue and order reconciliation.
+5. Create storefront drafts through supported APIs. Publishing, pricing changes, customer communications and financial actions require founder approval.
+6. Connect successful runs and artifact links to the existing Command Centre through authenticated server-side APIs.
 
 ## Required GitHub Actions secrets
 
@@ -29,8 +35,8 @@ Add only when ready, under repository Settings → Secrets and variables → Act
 - KAGGLE_KEY
 - GUMROAD_ACCESS_TOKEN
 
-A secret's presence is not proof that its integration works. The audit intentionally reports presence only. Never commit credentials, paste them into issues, or print them in logs.
+Secret presence is not proof that an integration works. Never commit credentials or print values in logs.
 
 ## Cost and uptime
 
-This is designed for free-tier-first operation, not guaranteed $0 operation or guaranteed 24/7 execution. GitHub Actions quotas, API rate limits, Kaggle availability and provider policies can change. Scheduled Actions may be delayed, and free services do not provide an uptime guarantee. Enforce quotas and usage caps before enabling model calls or compute jobs.
+This is designed for free-tier-first operation, not guaranteed $0 operation or 24/7 execution. GitHub Actions quotas, API rate limits, Kaggle availability and provider policies can change. Scheduled Actions may be delayed. Enforce quotas and usage caps before enabling model calls or compute jobs.
