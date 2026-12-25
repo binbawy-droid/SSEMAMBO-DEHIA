@@ -1,6 +1,52 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Development Updates | BINBAWY TECH UG</title><meta name="description" content="A live engineering changelog of products and software projects developed by BINBAWY TECH UG."><link rel="canonical" href="https://binbawy-tech-ug.vercel.app/updates.html"><meta name="robots" content="index,follow"><style>body{margin:0;background:#f4f1e9;color:#20231f;font:15px/1.7 Arial,sans-serif}.wrap{max-width:900px;margin:auto;padding:28px 22px}a{color:#263f35}nav{display:flex;justify-content:space-between;border-bottom:1px solid #d8d4c9;padding:15px 0}.eyebrow{color:#a7834e;letter-spacing:.16em;text-transform:uppercase;font-size:11px;font-weight:bold}h1{font:500 clamp(40px,7vw,68px)/1.05 Georgia,serif}.item{border-top:1px solid #d8d4c9;padding:18px 0}.meta{font-size:11px;color:#777}.repo{display:inline-block;background:#e8e4da;padding:3px 7px;font-size:10px;text-transform:uppercase;letter-spacing:.08em}.muted{color:#686b62}#feed{margin-top:30px}</style></head><body><main class="wrap"><nav><a href="/">BINBAWY TECH UG</a><a href="/products/">Products</a></nav><p class="eyebrow">Build in public</p><h1>Development updates.</h1><p class="muted">This page reads the public GitHub commit history for the company website. Published product milestones and website improvements appear here as they are committed. Every push to the connected main branch triggers a Vercel deployment.</p><p id="state" class="meta">Loading latest updates…</p><div id="feed"></div><p class="meta">Source: <a href="https://github.com/binbawy-droid/SSEMAMBO-DEHIA/commits/main/">Public website repository history</a></p></main><script>
-const sources=[{name:"BINBAWY TECH UG",url:"https://api.github.com/repos/binbawy-droid/SSEMAMBO-DEHIA/commits?per_page=25"}];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function load(){const state=document.getElementById("state"),feed=document.getElementById("feed");try{const lists=await Promise.all(sources.map(async source=>{const r=await fetch(source.url,{headers:{Accept:"application/vnd.github+json"}});if(!r.ok)throw new Error("GitHub returned "+r.status);const data=await r.json();return data.map(c=>({repo:source.name,message:c.commit.message.split("\n")[0],date:c.commit.author.date,url:c.html_url,sha:c.sha.slice(0,7)}));}));const commits=lists.flat().sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,25);if(!commits.length)throw new Error("No commits returned");state.textContent="Latest repository activity · refreshed when this page is opened";feed.innerHTML=commits.map(c=>'<article class="item"><span class="repo">'+esc(c.repo)+'</span><div><a href="'+esc(c.url)+'"><strong>'+esc(c.message)+'</strong></a></div><div class="meta">'+new Date(c.date).toLocaleString()+" · "+esc(c.sha)+'</div></article>').join("");}catch(e){state.textContent="Live GitHub activity could not be loaded. Use the repository history links below.";feed.innerHTML='<p class="muted">'+esc(e.message)+'</p>';}}
-load();
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Build Updates | BINBAWY TECH UG</title>
+<meta name="description" content="Live product releases, dataset refreshes and AI model updates from BINBAWY TECH UG.">
+<link rel="canonical" href="https://binbawy-tech-ug.vercel.app/updates.html">
+<meta name="robots" content="index,follow"><meta name="theme-color" content="#fff9ef">
+<style>
+:root{--bg:#fff9ef;--ink:#17152b;--muted:#686579;--line:#e9e1d6;--violet:#8157ff;--mint:#00bfa8;--amber:#ffb629}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 5%,#f8dce5 0,transparent 28%),radial-gradient(circle at 0 65%,#d8fff2 0,transparent 25%),var(--bg);color:var(--ink);font:15px/1.7 'DM Sans',Arial,sans-serif}
+.wrap{width:min(1080px,calc(100% - 40px));margin:auto}a{color:inherit;text-decoration:none}a:hover{color:var(--violet)}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--line);font-weight:700}nav div{display:flex;gap:20px;font-size:12px}
+.eyebrow{margin-top:62px;color:var(--violet);font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+h1{font:800 clamp(44px,8vw,82px)/.98 'Arial Black',Arial,sans-serif;letter-spacing:-.06em;margin:15px 0 20px;max-width:850px}
+.lead{max-width:700px;color:var(--muted);font-size:17px}.status{margin:28px 0;padding:14px 18px;background:#fff;border:1px solid var(--line);border-radius:14px;font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 12px 35px #33294b0a}
+.card h2{font-size:20px;line-height:1.2;margin:8px 0}.card p{font-size:13px;color:var(--muted)}.pill{font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--violet)}
+.btn{display:inline-block;margin-top:8px;padding:11px 16px;background:var(--ink);color:#fff;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.btn:hover{color:#fff;background:var(--violet)}
+.section-title{font-size:26px;margin:55px 0 10px}.item{padding:20px 0;border-top:1px solid var(--line)}.item h3{font-size:17px;margin:5px 0}.meta{font-size:11px;color:#89869a}.empty{color:var(--muted);font-size:13px}
+footer{margin-top:70px;padding:24px 0;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+@media(max-width:650px){nav{align-items:flex-start;gap:15px;flex-direction:column}nav div{flex-wrap:wrap}.grid{grid-template-columns:1fr}.eyebrow{margin-top:42px}}
+</style></head>
+<body><main class="wrap">
+<nav><a href="/">BINBAWY TECH UG</a><div><a href="/">Home</a><a href="/products/">Products</a><a href="/digital-skills-kampala.html">Digital Skills</a><a href="https://github.com/binbawy-droid/kaggle-auto-pipeline">Data Pipeline</a></div></nav>
+<p class="eyebrow">Build in public · Automated release log</p>
+<h1>What we're building. What just shipped.</h1>
+<p class="lead">A running record of BINBAWY TECH UG engineering activity: daily data collection, machine-learning model releases, product improvements and platform updates. Entries are published by our automation workflow when new releases are completed.</p>
+<div class="status" id="status">Connecting to the release feed…</div>
+<div class="grid">
+<article class="card"><span class="pill">Kaggle · Community Model</span><h2>Daily Tech NLP Classifier</h2><p>Lightweight sentiment and topic-category classifiers trained from original machine-generated summaries across our AI, commerce and business signal datasets.</p><a class="btn" href="https://www.kaggle.com/models/ssemambodehia/daily-tech-nlp-classifier/scikitLearn/sentiment-category-v1" target="_blank" rel="noopener">Open Kaggle Model</a></article>
+<article class="card"><span class="pill">Automated data factory</span><h2>Three daily research datasets</h2><p>AI & tech news, e-commerce insights and global business signals. Data is enriched, validated and versioned by the scheduled pipeline.</p><a class="btn" href="https://github.com/binbawy-droid/kaggle-auto-pipeline" target="_blank" rel="noopener">View pipeline repository</a></article>
+</div>
+<h2 class="section-title">Latest release activity</h2>
+<div id="feed"><p class="empty">Loading published updates…</p></div>
+<footer>© BINBAWY TECH UG · Uganda · <a href="/legal.html">Privacy & terms</a> · <a href="https://github.com/binbawy-droid/SSEMAMBO-DEHIA/commits/main/">Website source history</a></footer>
+</main>
+<script>
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function load(){
+ const status=document.getElementById("status"),feed=document.getElementById("feed");
+ try{
+  const r=await fetch("/updates.json?ts="+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw new Error("Release feed is not published yet.");
+  const data=await r.json(),items=Array.isArray(data.entries)?data.entries:[];
+  status.textContent="Release feed connected · Last refreshed "+(data.updated_at?new Date(data.updated_at).toLocaleString():"recently");
+  if(!items.length){feed.innerHTML='<p class="empty">The release feed is ready. The first automated pipeline publication will appear here.</p>';return;}
+  feed.innerHTML=items.slice(0,30).map(x=>'<article class="item"><div class="pill">'+esc(x.type||"Engineering update")+'</div><h3>'+esc(x.title||"Pipeline update")+'</h3><p>'+esc(x.description||"Automated update published by BINBAWY TECH UG.")+'</p><div class="meta">'+esc(x.published_at||"")+'</div>'+(x.url?'<a class="btn" href="'+esc(x.url)+'" target="_blank" rel="noopener">View release</a>':"")+'</article>').join("");
+ }catch(e){status.textContent="Release feed awaiting its first automated publication.";feed.innerHTML='<p class="empty">The page is live. Published pipeline and model releases will appear here after the website update connection is configured.</p>';}
+}
+load();setInterval(load,60000);
 </script></body></html>
