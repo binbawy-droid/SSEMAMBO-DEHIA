@@ -111,11 +111,14 @@ def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / "property_news_scout_latest.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    with EVENT_FILE.open("a", encoding="utf-8") as stream:
-        stream.write(json.dumps({"timestamp": now, "vertical": "real_estate", "event_type": "property_news_scan",
-                                 "status": "completed" if not any(x.get("error_type") for x in feed_status) else "partial",
-                                 "articles_scanned": len(fresh), "artifact": "artifacts/real_estate/property_news_scout_latest.json",
-                                 "verified": False, "outbound_messages_sent": 0}) + "\n")
+    event = {"timestamp": now, "vertical": "real_estate", "event_type": "property_news_scan",
+             "status": "completed" if not any(x.get("error_type") for x in feed_status) else "partial",
+             "articles_scanned": len(fresh), "artifact": "artifacts/real_estate/property_news_scout_latest.json",
+             "verified": False, "outbound_messages_sent": 0}
+    for event_path in (EVENT_FILE, ROOT / "artifacts" / "events.jsonl"):
+        event_path.parent.mkdir(parents=True, exist_ok=True)
+        with event_path.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(event) + "\n")
     save_seen(seen)
     print(json.dumps({"articles_scanned": len(fresh), "feeds": len(feed_status), "buyer_profiles": len(leads),
                       "ai_status": analysis.get("status", "ok"), "outbound_messages_sent": 0}))
