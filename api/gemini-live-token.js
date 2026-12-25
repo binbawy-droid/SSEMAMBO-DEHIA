@@ -42,7 +42,7 @@ export default async function handler(req, res) {
             responseModalities: ["AUDIO"],
             inputAudioTranscription: {},
             outputAudioTranscription: {},
-            sessionResumption: {}
+
           }
         }
       }),
