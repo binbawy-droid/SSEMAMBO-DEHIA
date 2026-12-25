@@ -240,7 +240,7 @@ async function startExecutiveVoice(){
   voiceSocket.onmessage=async(event)=>{
    let raw=event.data;if(raw instanceof Blob)raw=await raw.text();
    try{const msg=JSON.parse(raw);
-    if(msg.setupComplete){voiceSetupReady=true;voiceSetStatus('Connected · listening');$('voice-notice').textContent='Voice session active. Ask about completed work, agent activity, pending approvals, blockers or company records.';voiceActive=true;stop.disabled=false;start.textContent='Voice session active';await beginVoiceMicrophone();}
+    if(msg.setupComplete){voiceSetupReady=true;voiceSetStatus('Connected · listening');$('voice-notice').textContent='Voice session active. Ask about completed work, agent activity, pending approvals, blockers or company records.';voiceActive=true;stop.disabled=false;start.textContent='Voice session active';try{await beginVoiceMicrophone();}catch(micError){$('voice-notice').textContent='Gemini connected, but microphone access failed: '+micError.message;voiceSetStatus('Microphone unavailable');await stopExecutiveVoice();}}
     const server=msg.serverContent||{};
     if(server.inputTranscription?.text)voiceAppendTranscript('You',server.inputTranscription.text);
     if(server.outputTranscription?.text)voiceAppendTranscript('Executive Brain',server.outputTranscription.text);
@@ -261,6 +261,7 @@ async function beginVoiceMicrophone(){
  voiceSource=inputContext.createMediaStreamSource(voiceStream);
  voiceProcessor=inputContext.createScriptProcessor(4096,1,1);
  voiceProcessor.onaudioprocess=(event)=>{
+  const silence=event.outputBuffer.getChannelData(0);silence.fill(0);
   if(!voiceSocket||voiceSocket.readyState!==WebSocket.OPEN||!voiceSetupReady)return;
   const pcm=voiceFloatToPcm16(event.inputBuffer.getChannelData(0),inputContext.sampleRate,16000);
   voiceSocket.send(JSON.stringify({realtimeInput:{audio:{mimeType:'audio/pcm;rate=16000',data:voiceBytesToBase64(new Uint8Array(pcm.buffer))}}}));
