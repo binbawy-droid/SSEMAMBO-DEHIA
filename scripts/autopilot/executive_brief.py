@@ -28,7 +28,7 @@ def sheet_row_to_event(row: list) -> dict | None:
     except (ValueError,TypeError): verified=False; net=0.0
     return {"timestamp":str(padded[0]),"vertical":str(padded[1] or "ops"),"event_type":str(padded[2]),"source":str(padded[3]),"status":str(padded[4]),"record_ref":str(padded[5]),"verified":verified,"net_usd":net,"currency":str(padded[10]),"artifact_url":str(padded[11]),"notes":str(padded[12])}
 
-def read_sheet_events() -> list[dict]:
+def read_sheet_events(since: datetime | None = None) -> list[dict]:
     raw=os.getenv("DRIVE_SERVICE_ACCOUNT_JSON","")
     spreadsheet_id=os.getenv("OPS_SPREADSHEET_ID","")
     if not raw or not spreadsheet_id: return []
@@ -38,7 +38,7 @@ def read_sheet_events() -> list[dict]:
         creds=service_account.Credentials.from_service_account_info(json.loads(raw),scopes=["https://www.googleapis.com/auth/spreadsheets.readonly"])
         service=build("sheets","v4",credentials=creds,cache_discovery=False)
         result=service.spreadsheets().values().get(spreadsheetId=spreadsheet_id,range="Sheet1!A1:N").execute()
-        return [event for row in result.get("values",[])[1:] if (event:=sheet_row_to_event(row)) is not None]
+        return [event for row in result.get("values",[])[1:] if (event:=sheet_row_to_event(row)) is not None and (since is None or datetime.fromisoformat(event["timestamp"].replace("Z","+00:00")) >= since)]
     except Exception as exc:
         print(json.dumps({"sheets_read":"skipped","error_type":type(exc).__name__}))
         return []
@@ -69,7 +69,7 @@ def main():
     p.add_argument("--output",default="artifacts/reports")
     a=p.parse_args()
     end=datetime.now(timezone.utc); start=end-timedelta(hours=2)
-    events=collect(Path(a.events),start); events.extend(read_sheet_events()); report=build_brief(events,start,end)
+    events=collect(Path(a.events),start); events.extend(read_sheet_events(start)); report=build_brief(events,start,end)
     out=Path(a.output); out.mkdir(parents=True,exist_ok=True)
     (out/"executive_brief.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     (out/"executive_brief.txt").write_text(render(report)+"\n",encoding="utf-8")
