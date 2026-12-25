@@ -11,6 +11,7 @@ MODEL_MAP={
  "shopify-support-cart":("groq","llama-3.3-70b-versatile"),
  "catalog-aeo":("gemini","gemini-2.5-flash"),
  "repo-packager":("gemini","gemini-2.5-flash"),
+ "self-healing-archiver":("gemini","gemini-2.5-flash"),
  "critic-compliance":("groq","llama-3.3-70b-versatile"),
  "self-healing-archiver":("gemini","gemini-2.5-flash"),
 }

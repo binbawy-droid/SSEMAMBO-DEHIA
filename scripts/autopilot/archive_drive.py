@@ -34,7 +34,8 @@ def main():
     for path in sorted(out.rglob("*")):
         if path.is_file() and path.name!="drive_archive_manifest.json":
             media=MediaFileUpload(str(path),resumable=True)
-            file=drive.files().create(body={"name":path.name,"parents":[batch["id"]]},media_body=media,fields="id,name,webViewLink").execute()
+            archive_name=str(path.relative_to(out)).replace("/","__").replace("\\\\","__")
+            file=drive.files().create(body={"name":archive_name,"parents":[batch["id"]]},media_body=media,fields="id,name,webViewLink").execute()
             uploaded.append({"name":file["name"],"url":file.get("webViewLink",""),"id":file["id"]})
     manifest={"archived":True,"date_folder":date_folder,"batch_folder":batch,"folder_url":batch.get("webViewLink") or "https://drive.google.com/drive/folders/"+batch["id"],"files":uploaded,"github_run_id":os.getenv("GITHUB_RUN_ID","manual")}
     (out/"drive_archive_manifest.json").write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")

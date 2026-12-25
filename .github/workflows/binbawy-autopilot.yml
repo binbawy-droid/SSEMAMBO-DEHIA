@@ -80,6 +80,12 @@ jobs:
           Path("/tmp/binbawy-dashboard.mjs").write_text(match.group(1), encoding="utf-8")
           PY
           node --check /tmp/binbawy-dashboard.mjs
+      - name: Validate webhook handler JavaScript syntax
+        run: |
+          cp api/shopify-webhook.js /tmp/shopify-webhook.mjs
+          cp api/real-estate-webhook.js /tmp/real-estate-webhook.mjs
+          node --check /tmp/shopify-webhook.mjs
+          node --check /tmp/real-estate-webhook.mjs
       - name: Generate synthetic datasets and storefront drafts
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode == 'build' }}
         run: python scripts/autopilot/pipeline.py --output artifacts/generated --orders 1200

@@ -80,7 +80,7 @@
    <div><strong>Two-hour reporting</strong><p class="command-meta">GitHub Actions cron: every 2 hours (UTC). Email and Drive delivery require repository secrets.</p></div>
   </div>
   <p class="command-meta">Model calls are disabled unless AI_RUN_ENABLED is explicitly enabled. The agent functions are tested; provider keys and live event sources are still being connected. External actions remain approval-gated.</p>
-  <p><a href="https://drive.google.com/drive/folders/14m_ZIh33zMBO2a8oC9bYFCfngFULVm1j" target="_blank" rel="noopener noreferrer">Open Autopilot Company archive ↗</a></p>
+  <p><a href="https://drive.google.com/drive/folders/14m_ZIh33zMBO2a8oC9bYFCfngFULVm1j" target="_blank" rel="noopener noreferrer">Open Autopilot Company archive ↗</a> · <a href="https://docs.google.com/spreadsheets/d/1Sd1QqdOczO0gCSYmq7h7aQ8I-rrq19X62WfFxk1QTAE/edit" target="_blank" rel="noopener noreferrer">Open operations ledger ↗</a></p>
  </div>
  <div class="command-grid"><div class="command-card"><h3>Agent divisions</h3><p class="command-meta">50 specialist assistants across 10 operating divisions.</p><div id="cc-departments" class="command-grid"></div></div><div class="command-card"><h3>Company projects</h3><div id="cc-projects" class="empty">Loading projects…</div></div></div><div class="command-card command-section"><div class="panel-head"><h3>50-assistant roster</h3><input id="cc-agent-search" type="search" placeholder="Search assistants or roles" aria-label="Search assistants or roles" style="max-width:280px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--paper)"></div><div id="cc-agents" class="empty">Loading agent roster…</div></div>
  <div class="command-card command-section"><h3>Task orchestration</h3>
@@ -180,7 +180,7 @@ async function loadCloudPipeline(){
   const response=await fetch('https://api.github.com/repos/binbawy-droid/SSEMAMBO-DEHIA/actions/runs?per_page=8',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
   if(!response.ok)throw new Error('GitHub Actions status unavailable ('+response.status+').');
   const payload=await response.json();
-  const runs=(payload.workflow_runs||[]).filter(r=>r.name==='BINBAWY Cloud Autopilot');
+  const runs=(payload.workflow_runs||[]).filter(r=>['BINBAWY Cloud Autopilot','BINBAWY Two-Hour Executive Brief'].includes(r.name));
   host.innerHTML=runs.length?runs.map(r=>'<div class="command-row"><span><strong>'+esc(r.display_title||r.name)+'</strong><div class="command-meta">'+esc(r.event)+' · '+esc(r.head_branch)+' · '+new Date(r.created_at).toLocaleString()+'</div></span><span class="command-actions"><span class="command-pill">'+esc(r.status==='completed'?(r.conclusion||'completed'):r.status)+'</span><a class="tag" href="'+esc(safeHttpsUrl(r.html_url))+'" target="_blank" rel="noopener noreferrer">Run details ↗</a></span></div>').join(''):'<div class="empty">No cloud pipeline runs found yet. The first run starts when GitHub Actions accepts the pull-request workflow.</div>';
  }catch(error){host.innerHTML='<div class="empty">'+esc(error.message)+'</div>';}
 }

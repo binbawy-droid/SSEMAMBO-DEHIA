@@ -14,7 +14,7 @@ def main():
     else:
         body += "\nDrive archive: skipped — "+archive.get("reason","credentials or folder access unavailable")
     user=os.getenv("GMAIL_SMTP_USER","")
-    password=os.getenv("GMAIL_APP_PASSWORD","")
+    password=os.getenv("GMAIL_APP_PASSWORD","").replace(" ","")
     recipient=os.getenv("EXECUTIVE_REPORT_TO","")
     if not all([user,password,recipient]):
         report["email_sent"]=False
