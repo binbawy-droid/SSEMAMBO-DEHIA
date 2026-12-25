@@ -6,6 +6,8 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(len(AGENTS),10)
     def test_router(self):
         self.assertEqual(route_event({"type":"shopify.order"})["route"],["shopify-support-cart"])
+        self.assertEqual(route_event({"type":"shopify_order"})["route"],["shopify-support-cart"])
+        self.assertEqual(route_event({"type":"real_estate_lead"})["route"],["re-speed-to-lead","re-viewing-crm"])
     def test_lead_score_requires_consent_for_highest_score(self):
         r=score_real_estate_lead({"budget":100000,"preferred_area":"Kampala","timeline":"soon","property_type":"flat","contact_consent":False})
         self.assertEqual(r["lead_score"],80)
