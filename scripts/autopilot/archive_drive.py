@@ -31,12 +31,17 @@ def main():
     date_folder=get_or_create_folder(drive,local_now.strftime("%Y-%m-%d"),parent)
     batch=get_or_create_folder(drive,os.getenv("DRIVE_BATCH_NAME","Batch-"+local_now.strftime("%H-00")),date_folder["id"])
     uploaded=[]
-    for path in sorted(out.rglob("*")):
-        if path.is_file() and path.name!="drive_archive_manifest.json":
-            media=MediaFileUpload(str(path),resumable=True)
-            archive_name=str(path.relative_to(out)).replace("/","__").replace("\\\\","__")
-            file=drive.files().create(body={"name":archive_name,"parents":[batch["id"]]},media_body=media,fields="id,name,webViewLink").execute()
-            uploaded.append({"name":file["name"],"url":file.get("webViewLink",""),"id":file["id"]})
+    archive_roots=[("artifacts",out),("logs",Path("logs"))]
+    for root_name, root_path in archive_roots:
+        if not root_path.exists():
+            continue
+        for path in sorted(root_path.rglob("*")):
+            if path.is_file() and path.name!="drive_archive_manifest.json":
+                media=MediaFileUpload(str(path),resumable=True)
+                relative=str(path.relative_to(root_path)).replace("/","__").replace("\\\\","__")
+                archive_name=root_name+"__"+relative
+                file=drive.files().create(body={"name":archive_name,"parents":[batch["id"]]},media_body=media,fields="id,name,webViewLink").execute()
+                uploaded.append({"name":file["name"],"url":file.get("webViewLink",""),"id":file["id"]})
     manifest={"archived":True,"date_folder":date_folder,"batch_folder":batch,"folder_url":batch.get("webViewLink") or "https://drive.google.com/drive/folders/"+batch["id"],"files":uploaded,"github_run_id":os.getenv("GITHUB_RUN_ID","manual")}
     (out/"drive_archive_manifest.json").write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")
     media=MediaFileUpload(str(out/"drive_archive_manifest.json"),resumable=True)
