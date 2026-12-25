@@ -1,10 +1,9 @@
-"""Build an executive summary from structured JSONL events for the last 120 minutes."""
+"""Build an executive summary from GitHub and Google Sheets events for the last 120 minutes."""
 from __future__ import annotations
-import argparse, json
+import argparse, json, os
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-import os
 
 def collect(path: Path, since: datetime) -> list[dict]:
     rows=[]
@@ -17,7 +16,6 @@ def collect(path: Path, since: datetime) -> list[dict]:
                 if ts>=since: rows.append(item)
             except (ValueError,TypeError,json.JSONDecodeError): continue
     return rows
-
 
 def sheet_row_to_event(row: list) -> dict | None:
     if not row or str(row[0]).lower() in {"timestamp_utc","timestamp"}: return None
@@ -38,7 +36,16 @@ def read_sheet_events(since: datetime | None = None) -> list[dict]:
         creds=service_account.Credentials.from_service_account_info(json.loads(raw),scopes=["https://www.googleapis.com/auth/spreadsheets.readonly"])
         service=build("sheets","v4",credentials=creds,cache_discovery=False)
         result=service.spreadsheets().values().get(spreadsheetId=spreadsheet_id,range="Sheet1!A1:N").execute()
-        return [event for row in result.get("values",[])[1:] if (event:=sheet_row_to_event(row)) is not None and (since is None or datetime.fromisoformat(event["timestamp"].replace("Z","+00:00")) >= since)]
+        events=[]
+        for row in result.get("values",[])[1:]:
+            event=sheet_row_to_event(row)
+            if event is None: continue
+            try:
+                ts=datetime.fromisoformat(event["timestamp"].replace("Z","+00:00"))
+                if ts.tzinfo is None: ts=ts.replace(tzinfo=timezone.utc)
+                if since is None or ts>=since: events.append(event)
+            except ValueError: continue
+        return events
     except Exception as exc:
         print(json.dumps({"sheets_read":"skipped","error_type":type(exc).__name__}))
         return []
@@ -50,33 +57,36 @@ def build_brief(events: list[dict], start: datetime, end: datetime) -> dict:
     net=sum(float(x.get("net_usd",0) or 0) for x in paid)
     return {"window_start":start.isoformat(),"window_end":end.isoformat(),"event_count":len(events),"vertical_counts":dict(counts),"verified_paid_sales":len(paid),"verified_net_usd":round(net,2),"unverified_revenue_not_counted":True,"errors":len(errors),"events":events,"status":"NEEDS_ATTENTION" if errors else "NO_RECORDED_FAILURES"}
 
-def render(b: dict) -> str:
-    return "\n".join([
+def render(report: dict) -> str:
+    lines=[
       "BINBAWY TECH UG — TWO-HOUR EXECUTIVE BRIEF",
-      f"Window: {b['window_start']} to {b['window_end']}",
-      f"Activity: {b['event_count']} logged events; by vertical: {b['vertical_counts'] or 'no activity recorded'}",
-      f"Real estate: {b['vertical_counts'].get('real_estate',0)} logged events",
-      f"Shopify/e-commerce: {b['vertical_counts'].get('ecommerce',0)} logged events",
-      f"Kaggle/Gumroad: {b['vertical_counts'].get('kaggle',0)+b['vertical_counts'].get('gumroad',0)} logged events",
-      f"System: {b['errors']} recorded errors; status {b['status']}",
-      f"Verified net USD: {b['verified_net_usd']:.2f} across {b['verified_paid_sales']} verified paid sales",
+      f"Window: {report['window_start']} to {report['window_end']}",
+      f"Activity: {report['event_count']} logged events; by vertical: {report['vertical_counts'] or 'no activity recorded'}",
+      f"Real estate: {report['vertical_counts'].get('real_estate',0)} logged events",
+      f"Shopify/e-commerce: {report['vertical_counts'].get('ecommerce',0)} logged events",
+      f"Kaggle/Gumroad: {report['vertical_counts'].get('kaggle',0)+report['vertical_counts'].get('gumroad',0)} logged events",
+      f"System: {report['errors']} recorded errors; status {report['status']}",
+      f"Verified net USD: {report['verified_net_usd']:.2f} across {report['verified_paid_sales']} verified paid sales",
       "Revenue is not inferred from draft listings, unverified events or synthetic datasets.",
     ]
-    ai=b.get("ai_commentary",{})
+    ai=report.get("ai_commentary",{})
     if ai.get("status")=="ok": lines.append("AI synthesis: "+json.dumps(ai.get("result",{}),ensure_ascii=False))
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 def main():
-    p=argparse.ArgumentParser()
-    p.add_argument("--events",default="artifacts/events.jsonl")
-    p.add_argument("--output",default="artifacts/reports")
-    a=p.parse_args()
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--events",default="artifacts/events.jsonl")
+    parser.add_argument("--output",default="artifacts/reports")
+    args=parser.parse_args()
     end=datetime.now(timezone.utc); start=end-timedelta(hours=2)
-    events=collect(Path(a.events),start); events.extend(read_sheet_events(start)); report=build_brief(events,start,end)
+    events=collect(Path(args.events),start)
+    events.extend(read_sheet_events(start))
+    report=build_brief(events,start,end)
     from scripts.autopilot.agent_runtime import invoke_agent
-    report["ai_commentary"]=invoke_agent("executive-briefer","Summarise this operations snapshot. Return JSON with executive_summary, top_risks and next_actions. Use only supplied metrics; do not invent activity or revenue.",{kpi_window:{"event_count":report["event_count"],"vertical_counts":report["vertical_counts"],"errors":report["errors"],"verified_paid_sales":report["verified_paid_sales"],"verified_net_usd":report["verified_net_usd"]}})
-    out=Path(a.output); out.mkdir(parents=True,exist_ok=True)
-    (out/"executive_brief.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
-    (out/"executive_brief.txt").write_text(render(report)+"\n",encoding="utf-8")
-    print(json.dumps({"event_count":len(events),"status":report["status"],"verified_net_usd":report["verified_net_usd"]}))
+    metrics={"event_count":report["event_count"],"vertical_counts":report["vertical_counts"],"errors":report["errors"],"verified_paid_sales":report["verified_paid_sales"],"verified_net_usd":report["verified_net_usd"]}
+    report["ai_commentary"]=invoke_agent("executive-briefer","Summarise this operations snapshot. Return JSON with executive_summary, top_risks and next_actions. Use only supplied metrics; do not invent activity or revenue.",{"kpi_window":metrics})
+    output=Path(args.output); output.mkdir(parents=True,exist_ok=True)
+    (output/"executive_brief.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+    (output/"executive_brief.txt").write_text(render(report)+"\n",encoding="utf-8")
+    print(json.dumps({"event_count":len(events),"status":report["status"],"verified_net_usd":report["verified_net_usd"],"ai_status":report["ai_commentary"].get("status")}))
 if __name__=="__main__": main()
