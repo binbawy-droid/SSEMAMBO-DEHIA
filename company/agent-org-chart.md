@@ -116,3 +116,15 @@ Division leads report through the Chief of Staff. Specialist assistants report t
 ## Success measures
 
 Track task completion and acceptance rate, time-to-first-result, rework rate, cost per successful run, approval turnaround, production incident rate, customer response quality, product conversion and verified revenue. Never infer sales or profit from agent activity; only connected transaction records count.
+
+
+## Model strategy (initial rollout)
+
+The 50 assistants use model routing by role rather than a single hard-coded model:
+- Gemini Hydrogen (`gemini-4-hydrogen`) is the default workhorse for routine research, customer operations, product operations, drafting and coordination.
+- Gemini Neon (`gemini-4-neon`) is assigned to higher-reasoning work: executive coordination, strategy, complex research, engineering architecture, AI systems, security analysis and finance/legal analysis.
+- Neon runs fall back to Hydrogen on quota, unavailable-model or transient service errors. The actual model used is written to the agent-run record.
+
+Provider availability is separate from model assignment. At the time of this rollout, the production Vercel project has a Gemini API key configured; no Anthropic, NVIDIA NIM or FreeLLM key was detected in its production environment-variable list. Those providers must not be assigned until their keys and endpoints are configured server-side and tested. Do not paste keys into chat or browser code.
+
+The runner currently supports Google Gemini only. The dashboard displays each assistant's assigned provider/model. This is an initial model-routing layer, not yet a multi-vendor router. Future providers should use server-side adapters, per-provider health checks, retry limits, usage metering and explicit spending caps.
