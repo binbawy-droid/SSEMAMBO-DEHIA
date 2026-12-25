@@ -15,6 +15,7 @@ on:
       - "scripts/autopilot/**"
       - ".github/workflows/binbawy-autopilot.yml"
       - "company/**"
+      - "dashboard.html"
   schedule:
     - cron: "17 */6 * * *"
   push:
@@ -50,6 +51,18 @@ jobs:
       - name: Run unit tests
         run: |
           python -m unittest discover -s scripts/autopilot/tests -p 'test_*.py' -v
+      - name: Validate founder dashboard JavaScript syntax
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          source = Path("dashboard.html").read_text(encoding="utf-8")
+          match = re.search(r'<script type="module">(.*?)</script>', source, re.S)
+          if not match:
+              raise SystemExit("Founder dashboard module script was not found")
+          Path("/tmp/binbawy-dashboard.mjs").write_text(match.group(1), encoding="utf-8")
+          PY
+          node --check /tmp/binbawy-dashboard.mjs
       - name: Generate synthetic datasets and storefront drafts
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode == 'build' }}
         run: python scripts/autopilot/pipeline.py --output artifacts/generated --orders 1200
