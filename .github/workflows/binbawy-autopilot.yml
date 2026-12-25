@@ -4,11 +4,17 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Safe execution mode"
+        description: "Pipeline mode"
         required: true
-        default: "audit"
+        default: "build"
         type: choice
-        options: [audit]
+        options: [build, audit]
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/autopilot/**"
+      - ".github/workflows/binbawy-autopilot.yml"
+      - "company/**"
   schedule:
     - cron: "17 */6 * * *"
   push:
@@ -25,9 +31,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  validate-and-audit:
+  validate-build-and-audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -41,11 +47,22 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: "pip"
       - name: Run unit tests
-        run: python -m unittest discover -s scripts/autopilot/tests -v
+        run: |
+          python -m unittest discover -s scripts/autopilot/tests -p 'test_*.py' -v
+      - name: Generate synthetic datasets and storefront drafts
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode == 'build' }}
+        run: python scripts/autopilot/pipeline.py --output artifacts/generated --orders 1200
       - name: Run safe configuration audit
         run: python scripts/autopilot/runner.py --mode audit --output artifacts/autopilot-audit.json
+      - name: Upload generated datasets and product drafts
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode == 'build' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: binbawy-data-and-commerce-drafts-${{ github.run_id }}
+          path: artifacts/generated/
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload audit evidence
         uses: actions/upload-artifact@v4
         with:
