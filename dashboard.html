@@ -64,7 +64,7 @@
   <div class="command-card"><small class="muted">Tracked projects</small><h2 id="cc-project-count">—</h2><p>Products and internal programmes</p></div>
  </div>
  <div class="command-notice" id="cc-runtime-notice">Agent roster and task governance are configured. Autonomous execution is not enabled yet; the secure worker and provider/integration credentials must be connected before agents can perform external actions.</div>
- <div class="command-grid"><div class="command-card"><h3>Agent team</h3><div id="cc-agents" class="empty">Loading agent roster…</div></div><div class="command-card"><h3>Company projects</h3><div id="cc-projects" class="empty">Loading projects…</div></div></div>
+ <div class="command-grid"><div class="command-card"><h3>Agent divisions</h3><p class="command-meta">50 specialist assistants across 10 operating divisions.</p><div id="cc-departments" class="command-grid"></div></div><div class="command-card"><h3>Company projects</h3><div id="cc-projects" class="empty">Loading projects…</div></div></div><div class="command-card command-section"><div class="panel-head"><h3>50-assistant roster</h3><input id="cc-agent-search" type="search" placeholder="Search assistants or roles" aria-label="Search assistants or roles" style="max-width:280px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--paper)"></div><div id="cc-agents" class="empty">Loading agent roster…</div></div>
  <div class="command-card command-section"><h3>Task orchestration</h3>
   <form id="cc-task-form" class="command-form">
    <label>Task title<input name="title" required maxlength="200" placeholder="e.g. Review DEHIAGPT release readiness"></label>
@@ -156,7 +156,7 @@ async function load(user){
  }
 async function loadCommandCentre(){
  const [ar,pr,tr,apr,ir,er]=await Promise.all([
-  supabase.from('company_agents').select('id,slug,name,department,title,purpose,status,autonomy_level,model_provider,model_name,agency_source_path').order('department'),
+  supabase.from('company_agents').select('id,slug,name,department,division,title,purpose,status,autonomy_level,model_provider,model_name,agency_source_path').order('division').order('name'),
   supabase.from('company_projects').select('id,slug,name,status,repository_url,production_url,owner_department').order('name'),
   supabase.from('company_tasks').select('id,title,description,department,status,priority,requires_approval,assigned_agent_id,project_id,created_at,result_summary').order('created_at',{ascending:false}).limit(40),
   supabase.from('company_approvals').select('id,title,action_type,details,status,created_at,task_id').order('created_at',{ascending:false}).limit(30),
@@ -169,7 +169,12 @@ async function loadCommandCentre(){
  $('cc-open-tasks').textContent=String(tasks.filter(t=>!['done','cancelled'].includes(t.status)).length);
  $('cc-pending-approvals').textContent=String(approvals.filter(a=>a.status==='pending').length);
  $('cc-project-count').textContent=String(projects.filter(p=>p.status!=='archived').length);
- $('cc-agents').innerHTML=agents.map(a=>'<div class="command-row"><span><strong>'+esc(a.name)+'</strong><div class="command-meta">'+esc(a.title)+' · '+esc(a.department)+' · '+esc(a.autonomy_level.replace('_',' '))+(a.agency_source_path?' · Agency profile':'')+'</div></span><span class="command-actions"><span class="command-pill">'+esc(a.status)+'</span><button class="btn alt" type="button" data-agent-toggle="'+esc(a.id)+'" data-status="'+esc(a.status)+'">'+(a.status==='active'?'Pause':'Activate')+'</button></span></div>').join('')||'<div class="empty">No agents configured.</div>';
+ const divisionCounts=Object.entries(agents.reduce((acc,a)=>{const key=a.division||a.department||'Other';acc[key]=(acc[key]||0)+1;return acc;},{})).sort((a,b)=>a[0].localeCompare(b[0]));
+ $('cc-departments').innerHTML=divisionCounts.map(([name,count])=>'<div class="command-card"><small class="command-meta">'+esc(name)+'</small><h2>'+count+'</h2><p>Specialist assistants</p></div>').join('');
+ const renderAgents=(filter='')=>{const q=filter.trim().toLowerCase();const visible=agents.filter(a=>[a.name,a.title,a.department,a.division,a.purpose].join(' ').toLowerCase().includes(q));$('cc-agents').innerHTML=visible.map(a=>'<div class="command-row"><span><strong>'+esc(a.name)+'</strong><div class="command-meta">'+esc(a.title)+' · '+esc(a.division||a.department)+' · '+esc(a.autonomy_level.replace('_',' '))+(a.agency_source_path?' · Agency profile':'')+'</div></span><span class="command-actions"><span class="command-pill">'+esc(a.status)+'</span><button class="btn alt" type="button" data-agent-toggle="'+esc(a.id)+'" data-status="'+esc(a.status)+'">'+(a.status==='active'?'Pause':'Activate')+'</button></span></div>').join('')||'<div class="empty">No assistants match this search.</div>';
+ 
+ };
+ $('cc-agent-search').oninput=e=>renderAgents(e.target.value);renderAgents();
  $('cc-projects').innerHTML=projects.map(p=>'<div class="command-row"><span><strong>'+esc(p.name)+'</strong><div class="command-meta">'+esc(p.owner_department||'General')+' · '+esc(p.status)+'</div></span><span class="command-actions">'+(safeHttpsUrl(p.repository_url)?'<a class="tag" href="'+esc(safeHttpsUrl(p.repository_url))+'" target="_blank" rel="noopener noreferrer">Repo ↗</a>':'')+(safeHttpsUrl(p.production_url)?'<a class="tag" href="'+esc(safeHttpsUrl(p.production_url))+'" target="_blank" rel="noopener noreferrer">Live ↗</a>':'')+'</span></div>').join('')||'<div class="empty">No projects tracked.</div>';
  $('cc-agent-select').innerHTML='<option value="">Unassigned</option>'+agents.filter(a=>a.status==='active').map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('');
  $('cc-project-select').innerHTML='<option value="">Company-wide</option>'+projects.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
