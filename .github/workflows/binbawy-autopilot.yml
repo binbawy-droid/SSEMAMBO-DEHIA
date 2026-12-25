@@ -1,0 +1,55 @@
+name: BINBAWY Cloud Autopilot
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Safe execution mode"
+        required: true
+        default: "audit"
+        type: choice
+        options: [audit]
+  schedule:
+    - cron: "17 */6 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/autopilot/**"
+      - ".github/workflows/binbawy-autopilot.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: binbawy-cloud-autopilot
+  cancel-in-progress: false
+
+jobs:
+  validate-and-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      GUMROAD_ACCESS_TOKEN: ${{ secrets.GUMROAD_ACCESS_TOKEN }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Run unit tests
+        run: python -m unittest discover -s scripts/autopilot/tests -v
+      - name: Run safe configuration audit
+        run: python scripts/autopilot/runner.py --mode audit --output artifacts/autopilot-audit.json
+      - name: Upload audit evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: binbawy-autopilot-audit-${{ github.run_id }}
+          path: artifacts/autopilot-audit.json
+          if-no-files-found: error
+          retention-days: 30
