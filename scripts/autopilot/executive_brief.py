@@ -61,7 +61,10 @@ def render(b: dict) -> str:
       f"System: {b['errors']} recorded errors; status {b['status']}",
       f"Verified net USD: {b['verified_net_usd']:.2f} across {b['verified_paid_sales']} verified paid sales",
       "Revenue is not inferred from draft listings, unverified events or synthetic datasets.",
-    ])
+    ]
+    ai=b.get("ai_commentary",{})
+    if ai.get("status")=="ok": lines.append("AI synthesis: "+json.dumps(ai.get("result",{}),ensure_ascii=False))
+    return "\\n".join(lines)
 
 def main():
     p=argparse.ArgumentParser()
@@ -70,6 +73,8 @@ def main():
     a=p.parse_args()
     end=datetime.now(timezone.utc); start=end-timedelta(hours=2)
     events=collect(Path(a.events),start); events.extend(read_sheet_events(start)); report=build_brief(events,start,end)
+    from scripts.autopilot.agent_runtime import invoke_agent
+    report["ai_commentary"]=invoke_agent("executive-briefer","Summarise this operations snapshot. Return JSON with executive_summary, top_risks and next_actions. Use only supplied metrics; do not invent activity or revenue.",{kpi_window:{"event_count":report["event_count"],"vertical_counts":report["vertical_counts"],"errors":report["errors"],"verified_paid_sales":report["verified_paid_sales"],"verified_net_usd":report["verified_net_usd"]}})
     out=Path(a.output); out.mkdir(parents=True,exist_ok=True)
     (out/"executive_brief.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     (out/"executive_brief.txt").write_text(render(report)+"\n",encoding="utf-8")
