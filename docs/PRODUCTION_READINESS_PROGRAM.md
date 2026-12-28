@@ -17,7 +17,7 @@ This register tracks the connected `binbawy-droid` repositories inspected for pr
 | [eslam-medical-assistant-](https://github.com/binbawy-droid/eslam-medical-assistant-) | [#2](https://github.com/binbawy-droid/eslam-medical-assistant-/pull/2) | Passed | Build/type checks pass; health-data privacy, authorization and clinical safety review remain. |
 | [PAT-INTERNATIONAL](https://github.com/binbawy-droid/PAT-INTERNATIONAL) | [#1](https://github.com/binbawy-droid/PAT-INTERNATIONAL/pull/1) | Passed | Vite/React build and type checks pass; product acceptance and privacy gates remain. |
 | [Hirabah-Application](https://github.com/binbawy-droid/Hirabah-Application) | [#1](https://github.com/binbawy-droid/Hirabah-Application/pull/1) | Passed | Vite/React build and type checks pass; confirm product scope and data model. |
-| [Balongo-tech-](https://github.com/binbawy-droid/Balongo-tech-/pull/1) | [#1](https://github.com/binbawy-droid/Balongo-tech-/pull/1) | Passed | Vite/React build and type checks pass; confirm product scope and data model. |
+| [Balongo-tech-](https://github.com/binbawy-droid/Balongo-tech-) | [#1](https://github.com/binbawy-droid/Balongo-tech-/pull/1) | Passed | Vite/React build and type checks pass; confirm product scope and data model. |
 | [BINBAWYTECH-AI](https://github.com/binbawy-droid/BINBAWYTECH-AI) | [#1](https://github.com/binbawy-droid/BINBAWYTECH-AI/pull/1) | Passed | Bun install and build pass; Firebase rules, server authorization and PWA data isolation remain. |
 | [Bobi](https://github.com/binbawy-droid/Bobi) | [#2](https://github.com/binbawy-droid/Bobi/pull/2) | Passed | Build/type checks pass; README identifies ISP registration/model-bundle routes as local-only until server-side authorization is added. Package lockfile is inconsistent. |
 | [eve-chat-template](https://github.com/binbawy-droid/eve-chat-template) | [#1](https://github.com/binbawy-droid/eve-chat-template/pull/1) | Passed | Node 26/pnpm typecheck and build pass; auth, database and multi-user configuration require deployment-specific verification. |
@@ -29,7 +29,7 @@ This register tracks the connected `binbawy-droid` repositories inspected for pr
 | [ai-agency-control-centre](https://github.com/binbawy-droid/ai-agency-control-centre) | [#11](https://github.com/binbawy-droid/ai-agency-control-centre/pull/11) | Documentation only | Repository currently documents a prototype/skill; standalone app source and execution engine are not yet present in the default branch. |
 | [CYBERSPASE-BugHunter](https://github.com/binbawy-droid/CYBERSPASE-BugHunter) | [#4](https://github.com/binbawy-droid/CYBERSPASE-BugHunter/pull/4) | Passed | Python tests pass after adding the missing test-client dependency and scoping pytest to `tests`; authorized-scope safeguards remain mandatory. |
 | [shipguard](https://github.com/binbawy-droid/shipguard) | [#1](https://github.com/binbawy-droid/shipguard/pull/1) | Passed | FastAPI source compiles; automated test suite and GitHub App webhook replay/security tests are still outstanding. |
-| [Alpha-trade-dashboard-](https://github.com/binbawy-droid/Alpha-trade-dashboard-/pull/1) | [#1](https://github.com/binbawy-droid/Alpha-trade-dashboard-/pull/1) | Documentation only | Only a README exists; no dashboard source or defined trading/data scope is present. |
+| [Alpha-trade-dashboard-](https://github.com/binbawy-droid/Alpha-trade-dashboard-) | [#1](https://github.com/binbawy-droid/Alpha-trade-dashboard-/pull/1) | Documentation only | Only a README exists; no dashboard source or defined trading/data scope is present. |
 | [the-students-hub](https://github.com/binbawy-droid/the-students-hub) | — | Blocked | Repository is empty; source code is required before CI or production work can be built. |
 | [kidds-vedio](https://github.com/binbawy-droid/kidds-vedio) | — | Blocked | Repository is empty; source code is required before CI or production work can be built. |
 | [binbawy-droid](https://github.com/binbawy-droid/binbawy-droid) | — | Not an app | GitHub profile repository; excluded from application production-readiness work. |
@@ -48,7 +48,7 @@ This register tracks the connected `binbawy-droid` repositories inspected for pr
 
 - 25 repositories inspected.
 - 22 draft pull requests opened.
-- 18 repositories have a successful configured production-quality baseline run.
+- 20 repositories have a successful configured production-quality baseline run.
 - 2 repositories have documentation-only readiness proposals.
 - 2 repositories are empty and blocked on source code.
 - 1 repository is a GitHub profile, not an application.
