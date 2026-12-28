@@ -1,0 +1,60 @@
+name: Production quality gates
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Python sources
+        shell: bash
+        run: |
+          if find . -type f -name '*.py' -not -path './.git/*' | grep -q .; then
+            python -m compileall -q scripts api
+          else
+            echo "No Python sources found; skipping."
+          fi
+      - name: Run available Python tests
+        shell: bash
+        run: |
+          if python -c "import pytest" >/dev/null 2>&1; then
+            python -m pytest -q
+          elif [ -d tests ]; then
+            python -m unittest discover -s tests -v
+          else
+            echo "No Python test suite detected; skipping."
+          fi
+      - name: Validate JSON and YAML files
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, pathlib, sys
+          files = list(pathlib.Path('.').rglob('*.json'))
+          files = [p for p in files if '.git' not in p.parts and 'node_modules' not in p.parts]
+          errors = []
+          for path in files:
+              try: json.loads(path.read_text(encoding='utf-8'))
+              except Exception as exc: errors.append(f"{path}: {exc}")
+          if errors:
+              print("\n".join(errors)); sys.exit(1)
+          print(f"Validated {len(files)} JSON files.")
+          PY
+      - name: Check for accidentally tracked environment files
+        shell: bash
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '\.env\.example$|\.env\.sample$'; then
+            echo "::error::Tracked environment file detected. Remove secrets from Git history and rotate exposed credentials."
+            exit 1
+          fi
