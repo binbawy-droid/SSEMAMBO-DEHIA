@@ -5,6 +5,12 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+# Ensure repository-root package imports work when this file is run by path in CI.
+import sys
+_REPO_ROOT = str(Path(__file__).resolve().parents[2])
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
 def collect(path: Path, since: datetime) -> list[dict]:
     rows=[]
     if path.exists():
