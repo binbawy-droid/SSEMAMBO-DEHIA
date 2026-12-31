@@ -43,4 +43,6 @@ body:after{content:"";position:fixed;z-index:-1;width:420px;height:420px;border-
 <footer><span>© BINBAWY TECH UG · Uganda</span><span><a href="/studio/">Main website</a> · <a href="/digital-skills-kampala.html">Digital Skills</a> · <a href="/legal.html">Privacy & terms</a></span></footer></div><script>
 (()=>{const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce)return;const items=document.querySelectorAll('.hero>div,.hero>img,.section-head,.feature-card,.post,.knowledge article,.newsletter');items.forEach((el,i)=>{el.classList.add('motion-in');el.style.setProperty('--delay',(i%4)*85+'ms')});if('IntersectionObserver'in window){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-in');io.unobserve(e.target)}}),{threshold:.12});items.forEach(el=>io.observe(el))}else items.forEach(el=>el.classList.add('is-in'));})();
 </script>
+
+<script src="/assets/binbawy-support-agent.js" defer></script>
 </body></html>
