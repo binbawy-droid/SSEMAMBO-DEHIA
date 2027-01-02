@@ -56,7 +56,8 @@
  <div class="notice" id="revenue-message" role="status" aria-live="polite">Sales data is visible only to the verified founder account.</div>
 </section>
 <section class="command-section">
- <div class="panel-head"><div><div class="eyebrow">Company-wide operations</div><h2>BINBAWY Command Centre</h2><p class="muted">One operating view for projects, agent work, approvals, integrations and company activity.</p></div><span class="tag">Founder control</span></div>
+ <div class="panel-head"><div><div class="eyebrow">Company-wide operations</div><h2>BINBAWY Command Centre</h2><p class="muted">One operating view for projects, agent work, approvals, integrations and company activity.</p></div><div class="row"><button class="btn alt" id="copy-opencode-token" type="button">Copy OpenCode token</button><span class="tag">Founder control</span></div></div>
+ <p class="command-meta" id="opencode-token-status" role="status" aria-live="polite">Copy a temporary founder session token only when starting your local OpenCode bridge. The token is not saved to the website.</p>
  <div class="command-grid">
   <div class="command-card"><small class="muted">Active agents</small><h2 id="cc-agent-count">—</h2><p>Configured specialist roles</p></div>
   <div class="command-card"><small class="muted">Open tasks</small><h2 id="cc-open-tasks">—</h2><p>Backlog, assigned, running and review</p></div>
@@ -131,6 +132,21 @@ async function load(user){
  const providers=user.app_metadata?.providers||[];
  const isAdmin=user.email?.toLowerCase()==='binbawy@gmail.com'&&user.app_metadata?.role==='admin'&&(providers.includes('google')||user.app_metadata?.provider==='google');
  if(!isAdmin){await supabase.auth.signOut();location.replace('/?owner_access=restricted');return;}
+ const copyOpenCodeButton=$('copy-opencode-token');
+ if(copyOpenCodeButton&&!copyOpenCodeButton.dataset.bound){
+  copyOpenCodeButton.dataset.bound='true';
+  copyOpenCodeButton.addEventListener('click',async()=>{
+   const status=$('opencode-token-status');
+   const {data:{session},error}=await supabase.auth.getSession();
+   if(error||!session?.access_token){status.textContent='Your founder session is unavailable. Sign in again and retry.';return;}
+   try{
+    await navigator.clipboard.writeText(session.access_token);
+    status.textContent='Temporary Supabase access token copied. Paste it only into the secure OpenCode launcher prompt; never save it in a file or source control.';
+   }catch{
+    status.textContent='Clipboard access was blocked by the browser. Use the secure OpenCode launcher after enabling clipboard access for this site.';
+   }
+  });
+ }
  const name=user.user_metadata?.full_name||user.email?.split('@')[0]||'Founder';
  $('welcome').textContent='Welcome, '+name;
  $('role-note').textContent=isAdmin?'Founder workspace: company-wide operations, agent workforce, projects, approvals and revenue.':'Your private project records, quotes, milestones and job applications.';
