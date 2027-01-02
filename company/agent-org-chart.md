@@ -132,3 +132,20 @@ The 50 assistants use model routing by role rather than a single hard-coded mode
 Provider availability is separate from model assignment. At the time of this rollout, the production Vercel project has a Gemini API key configured; no Anthropic, NVIDIA NIM or FreeLLM key was detected in its production environment-variable list. Those providers must not be assigned until their keys and endpoints are configured server-side and tested. Do not paste keys into chat or browser code.
 
 The runner currently supports Google Gemini only. The dashboard displays each assistant's assigned provider/model. This is an initial model-routing layer, not yet a multi-vendor router. Future providers should use server-side adapters, per-provider health checks, retry limits, usage metering and explicit spending caps.
+
+
+## OpenCode specialist execution mapping
+
+The seven local OpenCode profiles are execution personas mapped to existing records in `company_agents`; they do not create additional company agents or replace the 50-agent roster.
+
+| OpenCode profile | Existing company agent slug |
+|---|---|
+| `binbawy/orchestrator` | `chief-of-staff` |
+| `binbawy/researcher` | `technical-researcher` |
+| `binbawy/implementer` | `fullstack-engineer` |
+| `binbawy/reviewer` | `qa-engineer` |
+| `binbawy/growth-researcher` | `market-researcher` |
+| `binbawy/security-auditor` | `appsec-engineer` |
+| `binbawy/automation-engineer` | `automation-architect` |
+
+The bridge reads the current registry using the founder's Supabase Auth session and RLS. It is read-only; execution-result submission and task status changes remain a separate audited integration stage.
