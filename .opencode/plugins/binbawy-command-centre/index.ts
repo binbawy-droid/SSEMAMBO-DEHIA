@@ -197,8 +197,8 @@ No external action was performed.`);
               getRows("company_agents", { select: "id,slug,name,title,status", limit: "100" }),
               getRows("company_projects", { select: "id,slug,name,status", limit: "100" }),
             ]);
-            const agentById = new Map(agents.map((item) => [String(item.id), item]));
-            const projectById = new Map(projects.map((item) => [String(item.id), item]));
+            const agentById = new Map<string, JsonRecord>(agents.map((item) => [String(item.id), item] as const));
+            const projectById = new Map<string, JsonRecord>(projects.map((item) => [String(item.id), item] as const));
             const enriched = tasks.map((task) => ({
               ...task,
               assigned_agent: agentById.get(String(task.assigned_agent_id)) || null,
