@@ -7,5 +7,25 @@
       "resource": "*",
       "effect": "deny"
     }
-  ]
+  ],
+  "agents": {
+    "build": {
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "plan": {
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    }
+  }
 }
