@@ -1,0 +1,80 @@
+version: 1
+system: BINBAWY TECH UG Command Centre
+runtime: opencode
+loading: native-skill-tool
+principles:
+  - skills_are_loaded_on_demand
+  - agent_must_load_assigned_profile_at_task_start
+  - report_missing_skill_instead_of_claiming_it_loaded
+  - preserve_owner_approval_gates
+  - use_canonical_agent_roster
+profiles:
+  binbawy/orchestrator:
+    agent_file: .opencode/agents/binbawy/orchestrator.md
+    skill: binbawy-executive-operations
+    modules:
+      - architecture-designer
+      - strategy-framework
+      - risk-management
+      - internal-comms
+      - orchestration
+  binbawy/researcher:
+    agent_file: .opencode/agents/binbawy/researcher.md
+    skill: binbawy-technical-research
+    modules:
+      - spec-miner
+      - api-designer
+      - rag-architect
+      - mcp-developer
+      - code-documenter
+  binbawy/implementer:
+    agent_file: .opencode/agents/binbawy/implementer.md
+    skill: binbawy-fullstack-engineering
+    modules:
+      - fullstack-guardian
+      - typescript-pro
+      - python-pro
+      - database-optimizer
+      - sql-pro
+      - devops-engineer
+      - container-app
+  binbawy/reviewer:
+    agent_file: .opencode/agents/binbawy/reviewer.md
+    skill: binbawy-quality-security
+    modules:
+      - code-reviewer
+      - security-reviewer
+      - secure-code-guardian
+      - test-master
+      - chaos-engineer
+  binbawy/growth-researcher:
+    agent_file: .opencode/agents/binbawy/growth-researcher.md
+    skill: binbawy-growth-intelligence
+    modules:
+      - sentiment-analysis
+      - market-microstructure
+      - token-economics
+      - prompt-engineer
+      - frontend-design
+  binbawy/security-auditor:
+    agent_file: .opencode/agents/binbawy/security-auditor.md
+    skill: binbawy-security-compliance
+    modules:
+      - secure-code-guardian
+      - security-reviewer
+      - azure-compliance
+      - chaos-engineer
+  binbawy/automation-engineer:
+    agent_file: .opencode/agents/binbawy/automation-engineer.md
+    skill: binbawy-cloud-automation
+    modules:
+      - devops-engineer
+      - monitoring-expert
+      - mcp-developer
+      - websocket-engineer
+module_notes:
+  market-microstructure: Use only for marketplaces, financial markets, liquidity, or platform incentive analysis.
+  token-economics: Use only when an actual token-based product is in scope; do not introduce tokenization by default.
+  azure-compliance: Azure-specific mapping only; do not claim certification.
+  typescript-pro: Apply when repository component is TypeScript/JavaScript.
+  python-pro: Apply when repository component is Python.
