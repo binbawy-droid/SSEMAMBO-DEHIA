@@ -10,6 +10,7 @@ principles:
   - use_canonical_agent_roster
 profiles:
   binbawy/orchestrator:
+    company_agent_slug: chief-of-staff
     agent_file: .opencode/agents/binbawy/orchestrator.md
     skill: binbawy-executive-operations
     modules:
@@ -19,6 +20,7 @@ profiles:
       - internal-comms
       - orchestration
   binbawy/researcher:
+    company_agent_slug: technical-researcher
     agent_file: .opencode/agents/binbawy/researcher.md
     skill: binbawy-technical-research
     modules:
@@ -28,6 +30,7 @@ profiles:
       - mcp-developer
       - code-documenter
   binbawy/implementer:
+    company_agent_slug: fullstack-engineer
     agent_file: .opencode/agents/binbawy/implementer.md
     skill: binbawy-fullstack-engineering
     modules:
@@ -39,6 +42,7 @@ profiles:
       - devops-engineer
       - container-app
   binbawy/reviewer:
+    company_agent_slug: qa-engineer
     agent_file: .opencode/agents/binbawy/reviewer.md
     skill: binbawy-quality-security
     modules:
@@ -48,6 +52,7 @@ profiles:
       - test-master
       - chaos-engineer
   binbawy/growth-researcher:
+    company_agent_slug: market-researcher
     agent_file: .opencode/agents/binbawy/growth-researcher.md
     skill: binbawy-growth-intelligence
     modules:
@@ -57,6 +62,7 @@ profiles:
       - prompt-engineer
       - frontend-design
   binbawy/security-auditor:
+    company_agent_slug: appsec-engineer
     agent_file: .opencode/agents/binbawy/security-auditor.md
     skill: binbawy-security-compliance
     modules:
@@ -65,6 +71,7 @@ profiles:
       - azure-compliance
       - chaos-engineer
   binbawy/automation-engineer:
+    company_agent_slug: automation-architect
     agent_file: .opencode/agents/binbawy/automation-engineer.md
     skill: binbawy-cloud-automation
     modules:
