@@ -159,3 +159,10 @@ Roll out in stages:
 6. Expand only when KPI and safety tests pass.
 
 No guaranteed revenue, 24/7 uptime, or zero-cost operation is implied. Provider quotas, hosting, storage and connector limits apply.
+
+
+## OpenCode local execution layer
+
+Seven native OpenCode profiles now provide supervised local execution guidance for selected existing roster roles. Their skill assignments are maintained in `.opencode/skills.yaml`; each skill loads on demand. The OpenCode bridge reads current company projects, tasks, agents, approvals, events and revenue through the existing Supabase Auth session and owner RLS.
+
+The bridge does not grant new Supabase permissions, use a service-role key, approve requests, or write task results. Local code edits remain on a feature branch. Result submission, transactional run recording, cloud worker dispatch and approval-aware external tools must be added as separate audited stages before unattended execution is enabled.
